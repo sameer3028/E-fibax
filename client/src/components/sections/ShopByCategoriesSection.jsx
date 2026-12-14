@@ -3,29 +3,22 @@ import { ArrowRight } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
 import { CATEGORIES } from '../../data/categories';
 import { isProductInCategory } from '../../utils/categoryUtils';
+import { getSanitizedCategoryDisplay } from '../../utils/homepageDisplaySanitizer';
 
 export function ShopByCategoriesSection({ onSelectCategory }) {
   const { products } = useProducts();
 
-  const subMap = {
-    syrups: 'Herbal Decoctions',
-    capsules: 'Standardized Extracts',
-    juices: 'Cold-Pressed Nutrition',
-    powders: 'Stone-Ground Herbs',
-    oils: 'Joint & Muscle Relief',
-    skincare: 'Herbal Soaps & Care'
-  };
-
   const categories = CATEGORIES.map((cat) => {
     const count = products.filter((p) => isProductInCategory(p, cat.id) || isProductInCategory(p, cat.slug)).length;
+    const display = getSanitizedCategoryDisplay(cat);
 
     return {
       id: cat.id,
       slug: cat.slug,
-      name: cat.name,
-      sub: subMap[cat.id] || 'Traditional Formulations',
+      name: display.name,
+      sub: display.sub,
       image: cat.image,
-      count: `${count} ${count === 1 ? 'Remedy' : 'Remedies'}`,
+      count: `${count} ${count === 1 ? 'Product' : 'Products'}`,
     };
   });
 
@@ -40,7 +33,7 @@ export function ShopByCategoriesSection({ onSelectCategory }) {
               Shop By Categories
             </h2>
             <p className="text-xs text-emerald-200/80 mt-1">
-              Explore authentic traditional formulations by format and method of preparation
+              Explore Ayurvedic formulations by format and method of preparation
             </p>
           </div>
           <button

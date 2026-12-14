@@ -16,6 +16,14 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { CONCERNS } from '../data/concerns';
+import { getSanitizedCategoryDisplay } from '../utils/homepageDisplaySanitizer';
+
+const MANUFACTURING_STANDARDS = [
+  'WHO-GMP Certified Manufacturing',
+  'ISO 9001:2015',
+  'AYUSH Licensed Manufacturing',
+  'GLP Lab Testing',
+];
 
 export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTrackOrder, onOpenCallback }) {
   const handleNav = (pageId, param = null) => {
@@ -34,9 +42,9 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-white">WHO-GMP Certified</h4>
+              <h4 className="text-sm font-bold text-white">Quality-Focused Formulations</h4>
               <p className="text-xs text-sand-warm/70 mt-1 leading-relaxed">
-                State-of-the-art automated manufacturing adhering to strict AYUSH standards.
+                Crafted in partnership with licensed Ayurvedic manufacturing facilities.
               </p>
             </div>
           </div>
@@ -46,9 +54,9 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-white">Direct Farm-to-Bottle</h4>
+              <h4 className="text-sm font-bold text-white">Carefully Sourced Botanicals</h4>
               <p className="text-xs text-sand-warm/70 mt-1 leading-relaxed">
-                100% natural, lab-tested herbal formulations delivered fresh to your doorstep.
+                Packed in sealed containers and dispatched directly to your doorstep.
               </p>
             </div>
           </div>
@@ -70,9 +78,9 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
               <Sparkles className="h-6 w-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-white">100% Pure Herbal Extracts</h4>
+              <h4 className="text-sm font-bold text-white">Traditional Herbal Ingredients</h4>
               <p className="text-xs text-sand-warm/70 mt-1 leading-relaxed">
-                Standardized phytochemicals, zero adulteration, zero heavy metals.
+                Formulated with selected botanical extracts in tamper-evident packaging.
               </p>
             </div>
           </div>
@@ -93,18 +101,22 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
               />
             </div>
             <p className="text-xs sm:text-sm text-sand-warm/80 leading-relaxed max-w-md">
-              <strong>Fibax Ayurveda</strong> is India's trusted direct-to-consumer Ayurvedic wellness brand. Formulating authentic, science-backed botanical remedies under WHO-GMP, ISO 9001:2015, and Ministry of AYUSH guidelines for your family's lifelong health and vitality.
+              <strong>Fibax Ayurveda</strong> is a direct-to-consumer Indian herbal and Ayurvedic wellness brand offering botanical oils, syrups, powders, and personal care products.
             </p>
-            
+
             <div className="pt-2">
               <span className="text-xs font-bold text-leaf uppercase tracking-wider block mb-2">
-                Verified Certifications:
+                Manufacturing &amp; Quality Standards
               </span>
               <div className="flex flex-wrap gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white font-medium">WHO-GMP Compliant</span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white font-medium">ISO 9001:2015</span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white font-medium">Ministry of AYUSH</span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white font-medium">GLP Approved Lab</span>
+                {MANUFACTURING_STANDARDS.map((label) => (
+                  <span
+                    key={label}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white font-medium"
+                  >
+                    {label}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -139,7 +151,7 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
                   className="hover:text-leaf transition-colors flex items-center gap-1.5"
                 >
                   <ArrowRight className="h-3 w-3 text-leaf" />
-                  <span>All Remedies & Formulations</span>
+                  <span>All Products & Formulations</span>
                 </button>
               </li>
               <li>
@@ -196,7 +208,7 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
                     }}
                     className="hover:text-leaf transition-colors text-left w-full block"
                   >
-                    <span>{cat.name}</span>
+                    <span>{getSanitizedCategoryDisplay(cat).name}</span>
                   </button>
                 </li>
               ))}
@@ -267,7 +279,7 @@ export function Footer({ onNavigate, onSelectCategory, onSelectConcern, onOpenTr
           </div>
         </div>
         <p className="text-[10px] text-sand-warm/40 mt-3 text-center sm:text-left leading-relaxed">
-          *Disclaimer: The statements and formulations listed on this portal are approved under Ayurvedic and Indian Pharmacopoeia standards. These herbal preparations are intended to support general health and natural healing. Always consult an Ayurvedic physician or healthcare practitioner before beginning any new healthcare regimen.
+          *Disclaimer: Products listed on this website are Ayurvedic/herbal wellness preparations intended for general wellbeing and are not intended to diagnose, treat, cure, or prevent any disease. Consult a qualified healthcare professional before use, especially if pregnant, nursing, or taking medication.
         </p>
       </div>
     </footer>

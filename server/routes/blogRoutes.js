@@ -258,6 +258,7 @@ export function generateDynamicSitemap(blogs = null) {
       { loc: 'https://www.fibaxpharma.com/blogs', priority: '0.8', changefreq: 'daily' },
       { loc: 'https://www.fibaxpharma.com/about', priority: '0.7', changefreq: 'weekly' },
       { loc: 'https://www.fibaxpharma.com/contact', priority: '0.7', changefreq: 'monthly' },
+      { loc: 'https://www.fibaxpharma.com/pcd-pharma-franchise', priority: '0.8', changefreq: 'weekly' },
       { loc: 'https://www.fibaxpharma.com/track', priority: '0.6', changefreq: 'monthly' }
     ];
 

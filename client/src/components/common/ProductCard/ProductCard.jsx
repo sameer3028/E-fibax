@@ -4,11 +4,17 @@ import { useCart } from '../../../context/CartContext';
 import { formatPrice } from '../../../lib/utils';
 import { Star, ShoppingBag, AlertCircle } from 'lucide-react';
 import { useProductRating } from '../../../hooks/useProductRating';
+import { getSanitizedProductDisplay } from '../../../utils/homepageDisplaySanitizer';
 
-export function ProductCard({ product, onSelectProduct }) {
+export function ProductCard({ product, onSelectProduct, homepageSanitized = false }) {
   const { addToCart } = useCart();
   const isOutOfStock = !product.inStock || product.stockQuantity === 0;
   const { average, count } = useProductRating(product);
+  const displayInfo = homepageSanitized ? getSanitizedProductDisplay(product) : product;
+  const displayTitle = displayInfo.title || product.title;
+  const displayShortDesc = displayInfo.shortDesc !== undefined ? displayInfo.shortDesc : product.shortDesc;
+  const displayVolumeWeight = displayInfo.volumeWeight !== undefined ? displayInfo.volumeWeight : product.volumeWeight;
+  const displayDosageForm = displayInfo.dosageForm !== undefined ? displayInfo.dosageForm : product.dosageForm;
 
   const renderStars = (avg) => {
     return [1, 2, 3, 4, 5].map((star) => (
@@ -53,7 +59,7 @@ export function ProductCard({ product, onSelectProduct }) {
           <div className="w-full h-full flex items-center justify-center overflow-hidden p-0.5 sm:p-1">
             <img
               src={product.featuredImage}
-              alt={product.title}
+              alt={displayTitle}
               loading="lazy"
               className="max-w-full max-h-full w-auto h-auto object-contain transform group-hover:scale-105 transition-transform duration-300 pointer-events-none"
             />
@@ -63,23 +69,23 @@ export function ProductCard({ product, onSelectProduct }) {
         {/* Product Information */}
         <div className="space-y-0.5 sm:space-y-1 flex-1 flex flex-col justify-between">
           <div>
-            {(product.volumeWeight || product.dosageForm) && (
+            {(displayVolumeWeight || displayDosageForm) && (
               <p className="text-[9px] sm:text-[11px] font-semibold text-forest uppercase tracking-wider truncate mb-0.5">
-                {[product.volumeWeight, product.dosageForm].filter(Boolean).join(' • ')}
+                {[displayVolumeWeight, displayDosageForm].filter(Boolean).join(' • ')}
               </p>
             )}
 
             <h4
               onClick={() => onSelectProduct && onSelectProduct(product)}
               className="font-heading font-bold text-charcoal group-hover:text-brand text-xs sm:text-sm line-clamp-2 leading-tight sm:leading-snug cursor-pointer transition-colors min-h-[2rem] sm:min-h-[2.5rem]"
-              title={product.title}
+              title={displayTitle}
             >
-              {product.title}
+              {displayTitle}
             </h4>
 
-            {product.shortDesc && (
+            {displayShortDesc && (
               <p className="text-[10px] sm:text-xs text-charcoal-muted line-clamp-2 leading-tight mt-0.5 mb-1 hidden xs:line-clamp-2">
-                {product.shortDesc}
+                {displayShortDesc}
               </p>
             )}
           </div>

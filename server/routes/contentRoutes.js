@@ -30,18 +30,18 @@ const readAboutBanners = () => {
       sortOrder: 1,
       desktopImage: '',
       mobileImage: '',
-      badgeText: 'AUTHENTIC AYURVEDIC HERITAGE',
-      heading: 'Pioneering Pure Ayurvedic Healthcare & Natural Wellness',
-      description: 'Fibax Ayurveda is a premier herbal wellness brand dedicated to formulating authentic, research-driven botanical remedies. Backed by WHO-GMP certified infrastructure, we deliver pure, chemical-free healthcare solutions directly to households across India.',
-      primaryBtnText: 'Browse 250+ Formulations',
+      badgeText: 'AYURVEDIC HERITAGE',
+      heading: 'Herbal & Traditional Ayurvedic Formulations',
+      description: 'Fibax Ayurveda is an Indian herbal and Ayurvedic wellness brand offering a range of traditional formulations, botanical oils, syrups, powders and personal care products.',
+      primaryBtnText: 'Browse Formulations',
       primaryBtnUrl: 'products',
       secondaryBtnText: 'Contact Us',
       secondaryBtnUrl: 'contact',
       trustPoints: [
-        'Pure & Natural Ingredients',
-        'WHO-GMP Certified',
-        'Safe & Effective Formulations',
-        'Made for Healthier India'
+        'Licensed Partner Manufacturing',
+        'Botanical Ingredients',
+        'Transparent Information',
+        'Dedicated Customer Support'
       ],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()

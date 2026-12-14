@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { ChevronDown, Menu, X, Sparkles, PhoneCall, ShieldCheck, Globe, Building2, Package, ArrowRight, User, Truck, Headphones } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { CONCERNS } from '../data/concerns';
+import { getSanitizedCategoryDisplay, getSanitizedConcernName } from '../utils/homepageDisplaySanitizer';
+import { getProductsFormatLabel, getProductsConcernLabel } from '../utils/catalogFilterLabels';
 
 export function Navbar({
   activePage = 'home',
@@ -29,7 +31,6 @@ export function Navbar({
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About Us' },
     { id: 'products', label: 'Products', hasDropdown: true },
-    { id: 'franchise', label: 'PCD Franchise' },
     { id: 'blogs', label: 'Blog' },
     { id: 'contact', label: 'Contact Us' }
   ];
@@ -77,7 +78,7 @@ export function Navbar({
                               <Package className="h-3.5 w-3.5 text-brand" /> Dosage Categories
                             </span>
                             <button
-                              onClick={() => handleNavClick('products', { category: 'all' })}
+                              onClick={() => handleNavClick('products', { category: 'all', concern: 'all', collection: 'all' })}
                               className="text-xs text-brand hover:underline font-semibold"
                             >
                               View All
@@ -88,14 +89,15 @@ export function Navbar({
                               <button
                                 key={cat.id}
                                 onClick={() => {
-                                  if (onSelectCategory) onSelectCategory(cat.slug);
-                                  handleNavClick('products', { category: cat.slug });
+                                  if (onSelectCategory) { setIsProductsDropdownOpen(false); setIsMobileMenuOpen(false); onSelectCategory(cat.slug); }
+                                  else { handleNavClick('products', { category: cat.slug, concern: 'all', collection: 'all' }); }
+                                  if (!onSelectCategory) setIsProductsDropdownOpen(false);
                                 }}
                                 className="w-full flex items-center justify-between p-2 rounded-xl text-left hover:bg-brand-soft text-xs font-semibold text-charcoal hover:text-brand transition-colors"
                               >
-                                <span>{cat.name}</span>
+                                <span>{activePage === 'products' ? getProductsFormatLabel(cat) : (activePage === 'home' || activePage === 'about') ? getSanitizedCategoryDisplay(cat).name : cat.name}</span>
                                 <span className="text-[10px] text-charcoal-subtle bg-sand px-1.5 py-0.5 rounded">
-                                  AYUSH
+                                  Herbal
                                 </span>
                               </button>
                             ))}
@@ -105,7 +107,7 @@ export function Navbar({
                         <div>
                           <div className="flex items-center justify-between pb-2 mb-2 border-b border-sand-border">
                             <span className="text-xs font-bold text-forest uppercase tracking-wider flex items-center gap-1.5">
-                              <ShieldCheck className="h-3.5 w-3.5 text-leaf-dark" /> Top Health Concerns
+                              <ShieldCheck className="h-3.5 w-3.5 text-leaf-dark" /> Top Wellness Categories
                             </span>
                           </div>
                           <div className="space-y-1">
@@ -113,19 +115,20 @@ export function Navbar({
                               <button
                                 key={con.id}
                                 onClick={() => {
-                                  if (onSelectConcern) onSelectConcern(con.slug);
-                                  handleNavClick('products', { concern: con.slug });
+                                  if (onSelectConcern) { setIsProductsDropdownOpen(false); setIsMobileMenuOpen(false); onSelectConcern(con.slug); }
+                                  else { handleNavClick('products', { concern: con.slug, category: 'all', collection: 'all' }); }
+                                  if (!onSelectConcern) setIsProductsDropdownOpen(false);
                                 }}
                                 className="w-full flex items-center gap-2 p-2 rounded-xl text-left hover:bg-leaf-soft text-xs font-semibold text-charcoal hover:text-forest transition-colors"
                               >
                                 {con.image && (
                                   <img
                                     src={con.image}
-                                    alt={con.name}
+                                    alt={activePage === 'products' ? getProductsConcernLabel(con) : (activePage === 'home' || activePage === 'about') ? getSanitizedConcernName(con) : con.name}
                                     className="w-5 h-5 object-contain rounded"
                                   />
                                 )}
-                                <span className="truncate">{con.name}</span>
+                                <span className="truncate">{activePage === 'products' ? getProductsConcernLabel(con) : (activePage === 'home' || activePage === 'about') ? getSanitizedConcernName(con) : con.name}</span>
                               </button>
                             ))}
                           </div>
@@ -153,7 +156,7 @@ export function Navbar({
 
             {/* Highlighted Combos & Offers button */}
             <button
-              onClick={() => handleNavClick('products', { category: 'combos' })}
+              onClick={() => handleNavClick('products', { category: 'combos', concern: 'all', collection: 'all' })}
               className="px-3.5 py-1.5 ml-1 text-sm font-bold text-brand hover:text-brand-hover bg-brand-soft hover:bg-brand/15 border border-brand-border rounded-xl transition-all flex items-center gap-1.5 shadow-xs"
             >
               <Sparkles className="h-3.5 w-3.5 text-brand" />
@@ -213,12 +216,12 @@ export function Navbar({
             </div>
 
             <button
-              onClick={() => handleNavClick('products', { category: 'combos' })}
+              onClick={() => handleNavClick('products', { category: 'combos', concern: 'all', collection: 'all' })}
               className="w-full flex items-center justify-between p-2.5 rounded-xl bg-brand text-white font-bold text-xs shadow-xs"
             >
               <span className="flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-amber-200" />
-                <span>Combos & Value Courses</span>
+                <span>Combos & Value Packs</span>
               </span>
               <span className="bg-white/20 px-2 py-0.5 rounded text-[11px]">Save up to 25%</span>
             </button>

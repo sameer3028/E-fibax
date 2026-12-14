@@ -2,21 +2,37 @@ import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../utils/api';
 import {
   ShieldCheck,
-  Award,
   Leaf,
   Building2,
   CheckCircle2,
-  Factory,
-  Microscope,
+  Package,
   Target,
   Eye,
-  HeartPulse,
-  Users,
-  Clock,
+  Droplets,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  FileCheck2
 } from 'lucide-react';
-import { MANUFACTURING_STATS } from '../data/industries';
+
+const ABOUT_HIGHLIGHTS = [
+  { label: 'Delivery Coverage', value: 'Pan-India', sub: 'Orders Shipped Nationwide' },
+  { label: 'Manufacturing Model', value: 'Licensed', sub: 'Third-Party Partner Units' },
+  { label: 'Product Portfolio', value: 'Multi-Format', sub: 'Oils, Syrups, Powders & Care' },
+  { label: 'Product Disclosures', value: 'Transparent', sub: 'Clear Ingredient Information' },
+  { label: 'Customer Assistance', value: 'Dedicated', sub: 'Responsive Support Team' },
+  { label: 'Checkout & Dispatch', value: 'COD & UPI', sub: 'Delhivery Order Tracking' }
+];
+
+const LEGACY_BANNER_HEADINGS = new Set([
+  'Pioneering Pure Ayurvedic Healthcare & Natural Wellness',
+]);
+
+const DEFAULT_TRUST_POINTS = [
+  'Licensed Partner Manufacturing',
+  'Botanical Ingredients',
+  'Transparent Information',
+  'Dedicated Customer Support'
+];
 
 export function About({ onNavigate }) {
   const [activeBanner, setActiveBanner] = useState(null);
@@ -37,24 +53,39 @@ export function About({ onNavigate }) {
     return () => { isMounted = false; };
   }, []);
 
-  const badgeText = activeBanner?.badgeText || 'Authentic Ayurvedic Heritage';
-  const heading = activeBanner?.heading || 'Pioneering Pure Ayurvedic Healthcare & Natural Wellness';
-  const description = activeBanner?.description || 'Fibax Ayurveda is a premier herbal wellness brand dedicated to formulating authentic, research-driven botanical remedies. Backed by WHO-GMP certified infrastructure, we deliver pure, chemical-free healthcare solutions directly to households across India.';
-  const primaryBtnText = activeBanner?.primaryBtnText || 'Browse 250+ Formulations';
+  const isLegacyDefault =
+    activeBanner?.id === 'banner_default' &&
+    LEGACY_BANNER_HEADINGS.has(activeBanner?.heading);
+
+  const badgeText = isLegacyDefault
+    ? 'AYURVEDIC HERITAGE'
+    : (activeBanner?.badgeText || 'AYURVEDIC HERITAGE');
+  const heading = isLegacyDefault
+    ? 'Herbal & Traditional Ayurvedic Formulations'
+    : (activeBanner?.heading || 'Herbal & Traditional Ayurvedic Formulations');
+  const description = isLegacyDefault
+    ? 'Fibax Ayurveda is an Indian herbal and Ayurvedic wellness brand offering a range of traditional formulations, botanical oils, syrups, powders and personal care products.'
+    : (activeBanner?.description || 'Fibax Ayurveda is an Indian herbal and Ayurvedic wellness brand offering a range of traditional formulations, botanical oils, syrups, powders and personal care products.');
+  const primaryBtnText = isLegacyDefault
+    ? 'Browse Formulations'
+    : (activeBanner?.primaryBtnText || 'Browse Formulations');
   const primaryBtnUrl = activeBanner?.primaryBtnUrl || 'products';
   const secondaryBtnText = activeBanner?.secondaryBtnText || 'Contact Us';
   const secondaryBtnUrl = activeBanner?.secondaryBtnUrl || 'contact';
-  const trustPoints = Array.isArray(activeBanner?.trustPoints) && activeBanner.trustPoints.length > 0
-    ? activeBanner.trustPoints
-    : ['Pure & Natural Ingredients', 'WHO-GMP Certified', 'Safe & Effective Formulations', 'Made for Healthier India'];
+  const trustPoints = isLegacyDefault
+    ? DEFAULT_TRUST_POINTS
+    : (Array.isArray(activeBanner?.trustPoints) && activeBanner.trustPoints.length > 0
+      ? activeBanner.trustPoints
+      : DEFAULT_TRUST_POINTS);
   const desktopImage = activeBanner?.desktopImage || '';
   const mobileImage = activeBanner?.mobileImage || desktopImage;
+
   return (
     <div className="w-full bg-white">
       {/* 1. Page Hero Banner (Dynamic from Admin Portal) */}
       <section className="relative py-16 sm:py-20 bg-forest-deep text-white overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#84cc16_1px,transparent_1px)] [background-size:16px_16px]" />
-        
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Content Column */}
@@ -117,7 +148,7 @@ export function About({ onNavigate }) {
                     {mobileImage && <source media="(max-width: 640px)" srcSet={mobileImage} />}
                     <img
                       src={desktopImage || mobileImage}
-                      alt={heading}
+                      alt="Fibax Ayurveda Herbal Formulations"
                       className="w-full h-auto max-h-[380px] object-contain rounded-2xl"
                     />
                   </picture>
@@ -128,13 +159,13 @@ export function About({ onNavigate }) {
         </div>
       </section>
 
-      {/* 2. Statistical Milestone Ribbon */}
+      {/* 2. Brand Overview Highlights Ribbon */}
       <section className="py-10 bg-sand border-b border-sand-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
-            {MANUFACTURING_STATS.map((stat, i) => (
+            {ABOUT_HIGHLIGHTS.map((stat, i) => (
               <div key={i} className="p-4 bg-white rounded-2xl border border-sand-border shadow-xs">
-                <div className="text-xl sm:text-2xl font-black text-forest">{stat.value}</div>
+                <div className="text-lg sm:text-xl font-black text-forest">{stat.value}</div>
                 <div className="text-xs font-bold text-charcoal mt-1">{stat.label}</div>
                 <div className="text-[11px] text-charcoal-subtle mt-0.5">{stat.sub}</div>
               </div>
@@ -143,75 +174,64 @@ export function About({ onNavigate }) {
         </div>
       </section>
 
-      {/* 3. Company Story & Botanical Philosophy */}
+      {/* 3. About Fibax Ayurveda */}
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <span className="text-xs font-bold text-forest uppercase tracking-widest bg-forest/10 px-3 py-1 rounded-full inline-block mb-3">
-                Our Genesis & Philosophy
+                Who We Are
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-forest-deep leading-tight">
-                Ancient Ayurvedic Wisdom Validated by Modern Pharmaceutical Precision
+                About Fibax Ayurveda
               </h2>
-              
+
               <div className="mt-5 space-y-4 text-sm text-charcoal-muted leading-relaxed">
                 <p>
-                  Rooted in the timeless principles of the Atharva Veda and Charaka Samhita, Fibax Pharma was founded with a singular conviction: genuine healing occurs when potent botanicals are sourced from their native habitats and formulated with modern analytical accuracy.
+                  Fibax Ayurveda is an Indian herbal and Ayurvedic wellness brand offering a range of traditional formulations, botanical oils, syrups, powders and personal care products.
                 </p>
                 <p>
-                  While conventional commercial formulations often compromise on active phytochemical concentrations, Fibax utilizes standardized herbal extracts with verified bioactive markers. Whether it is Curcumin in our joint care products, Gymnemic acids in diabetic care, or Silymarin & Kutki in our liver tonics, we guarantee therapeutic potency in every single dose.
+                  We work with licensed third-party manufacturing partners and focus on product quality, transparent product information and customer service.
                 </p>
                 <p>
-                  Today, Fibax Ayurveda stands as a trusted wellness brand chosen by over 50,000 families, practitioners, and wellness seekers across all 28 states of India for authentic holistic healing.
+                  Our product portfolio is developed around traditional Ayurvedic practices and botanical ingredients, with manufacturing carried out by appropriately licensed facilities.
                 </p>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-2.5 text-xs font-bold text-forest">
                   <CheckCircle2 className="h-4 w-4 text-leaf" />
-                  <span>100% Herbal Extraction</span>
+                  <span>Traditional Formulations</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs font-bold text-forest">
                   <CheckCircle2 className="h-4 w-4 text-leaf" />
-                  <span>Zero Heavy Metal Toxicity</span>
+                  <span>Licensed Partner Units</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs font-bold text-forest">
                   <CheckCircle2 className="h-4 w-4 text-leaf" />
-                  <span>WHO-GMP & ISO Quality</span>
+                  <span>Transparent Product Info</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs font-bold text-forest">
                   <CheckCircle2 className="h-4 w-4 text-leaf" />
-                  <span>100% Safe, Pure & Chemical-Free</span>
+                  <span>Dedicated Customer Service</span>
                 </div>
               </div>
             </div>
 
             <div className="relative">
-              <div className="rounded-3xl overflow-hidden shadow-botanical border border-sand-border">
+              <div className="rounded-3xl overflow-hidden shadow-botanical border border-sand-border bg-sand/30 p-3">
                 <img
-                  src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=1200&auto=format&fit=crop"
-                  alt="Fibax Pharma Advanced Ayurvedic Laboratory"
-                  className="w-full h-96 object-cover"
+                  src="/why-choose-collage.png"
+                  alt="Traditional Ayurvedic botanical ingredients and herbal formulations"
+                  className="w-full h-96 object-contain rounded-2xl"
                 />
-              </div>
-              <div className="absolute -bottom-6 -left-6 bg-forest text-white p-5 rounded-2xl shadow-modal border border-white/20 max-w-xs hidden sm:block">
-                <div className="flex items-center gap-2">
-                  <Award className="h-5 w-5 text-amber-300" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                    Quality Benchmarks
-                  </span>
-                </div>
-                <p className="text-xs text-sand-warm mt-1">
-                  100% Batch Consistency Verified by High-Performance Liquid Chromatography (HPLC).
-                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Mission, Vision, and Values Cards */}
+      {/* 4. Approach, Vision & Manufacturing Standards Cards */}
       <section className="py-16 bg-sand border-y border-sand-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -219,95 +239,95 @@ export function About({ onNavigate }) {
               Guiding Principles
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-forest-deep">
-              Our Mission, Vision & Quality Commitment
+              Our Portfolio, Vision &amp; Quality Standards
             </h2>
             <p className="text-xs sm:text-sm text-charcoal-muted mt-2">
-              Upholding the highest standards of integrity, scientific validation, and partner profitability.
+              Focused on traditional Ayurvedic formulations, licensed partner manufacturing, and reliable customer support.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Mission */}
+            {/* Portfolio Approach */}
             <div className="bg-white p-8 rounded-2xl border border-sand-border shadow-subtle hover:shadow-botanical transition-all">
               <div className="w-12 h-12 rounded-xl bg-forest/10 text-forest flex items-center justify-center mb-5">
                 <Target className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-forest-deep mb-2">OUR MISSION</h3>
+              <h3 className="text-lg font-bold text-forest-deep mb-2">OUR PORTFOLIO</h3>
               <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                To formulate, standardize, and distribute 100% safe, non-toxic, and therapeutically efficacious Ayurvedic medicines that make authentic holistic healthcare accessible and affordable to every Indian household.
+                Our product portfolio is developed around traditional Ayurvedic practices and botanical ingredients, with manufacturing carried out by appropriately licensed facilities.
               </p>
             </div>
 
-            {/* Vision */}
+            {/* Our Vision */}
             <div className="bg-white p-8 rounded-2xl border border-sand-border shadow-subtle hover:shadow-botanical transition-all">
               <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-5">
                 <Eye className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-bold text-forest-deep mb-2">OUR VISION</h3>
               <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                To stand as India’s most trusted direct-to-consumer Ayurvedic wellness brand, making pure, chemical-free herbal healthcare accessible, transparent, and transformative for every household.
+                To make Ayurvedic and herbal wellness products accessible to customers across India through transparent product information and reliable customer support.
               </p>
             </div>
 
-            {/* Quality Assurance */}
+            {/* Our Manufacturing & Quality Standards */}
             <div className="bg-white p-8 rounded-2xl border border-sand-border shadow-subtle hover:shadow-botanical transition-all">
               <div className="w-12 h-12 rounded-xl bg-leaf/20 text-leaf-dark flex items-center justify-center mb-5">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-forest-deep mb-2">QUALITY ASSURANCE</h3>
+              <h3 className="text-lg font-bold text-forest-deep mb-2">OUR MANUFACTURING &amp; QUALITY STANDARDS</h3>
               <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                Adhering strictly to WHO-GMP and Good Laboratory Practices (GLP). Every formulation batch passes strict chemical characterization, disintegration testing, microbial limits, and heavy metal screenings.
+                We collaborate with licensed manufacturing partners and evaluate relevant manufacturing credentials and quality documentation. Applicable manufacturing licences and certifications are maintained by the respective manufacturing facilities.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Infrastructure & Manufacturing Capabilities */}
+      {/* 5. Partner Formats & Handling Overview */}
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="order-2 lg:order-1">
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl bg-sand border border-sand-border">
-                  <Factory className="h-6 w-6 text-forest mb-2" />
-                  <h4 className="text-sm font-bold text-forest-deep">Automated Liquid Plant</h4>
-                  <p className="text-xs text-charcoal-muted mt-1">High-speed rotary filling and hermetic capping lines for syrups & juices.</p>
+                  <Droplets className="h-6 w-6 text-forest mb-2" />
+                  <h4 className="text-sm font-bold text-forest-deep">Syrups &amp; Juices</h4>
+                  <p className="text-xs text-charcoal-muted mt-1">Botanical syrups and herbal decoctions packed in sealed bottles.</p>
                 </div>
                 <div className="p-5 rounded-2xl bg-sand border border-sand-border">
-                  <Microscope className="h-6 w-6 text-brand mb-2" />
-                  <h4 className="text-sm font-bold text-forest-deep">Analytical QC Lab</h4>
-                  <p className="text-xs text-charcoal-muted mt-1">Fully equipped phytochemical, microbiological & stability chambers.</p>
+                  <FileCheck2 className="h-6 w-6 text-brand mb-2" />
+                  <h4 className="text-sm font-bold text-forest-deep">Quality Documentation</h4>
+                  <p className="text-xs text-charcoal-muted mt-1">Manufacturing credentials and batch documentation reviewed with partners.</p>
                 </div>
                 <div className="p-5 rounded-2xl bg-sand border border-sand-border">
                   <Building2 className="h-6 w-6 text-leaf-dark mb-2" />
-                  <h4 className="text-sm font-bold text-forest-deep">Solid Dosage Suite</h4>
-                  <p className="text-xs text-charcoal-muted mt-1">Class 100,000 clean rooms for rotary tablet presses and capsule encapsulation.</p>
+                  <h4 className="text-sm font-bold text-forest-deep">Capsules &amp; Powders</h4>
+                  <p className="text-xs text-charcoal-muted mt-1">Traditional churnas and capsule blends produced by licensed partner facilities.</p>
                 </div>
                 <div className="p-5 rounded-2xl bg-sand border border-sand-border">
-                  <ShieldCheck className="h-6 w-6 text-emerald-600 mb-2" />
-                  <h4 className="text-sm font-bold text-forest-deep">Alu-Alu & Blistering</h4>
-                  <p className="text-xs text-charcoal-muted mt-1">Climate-controlled blister packaging ensuring maximum shelf stability.</p>
+                  <Package className="h-6 w-6 text-emerald-600 mb-2" />
+                  <h4 className="text-sm font-bold text-forest-deep">Oils &amp; Personal Care</h4>
+                  <p className="text-xs text-charcoal-muted mt-1">Botanical oils, facewashes, and herbal soaps in retail packaging.</p>
                 </div>
               </div>
             </div>
 
             <div className="order-1 lg:order-2">
               <span className="text-xs font-bold text-forest uppercase tracking-widest bg-forest/10 px-3 py-1 rounded-full inline-block mb-3">
-                High-Tech Infrastructure
+                Licensed Partner Network
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-forest-deep leading-tight">
-                25,000+ Sq. Ft. World-Class Manufacturing Plant
+                Manufactured Through Appropriately Licensed Facilities
               </h2>
               <p className="mt-4 text-sm text-charcoal-muted leading-relaxed">
-                Located with premier logistics access, Fibax Pharma’s manufacturing plants are engineered to exceed DCGI and Ministry of AYUSH norms. Clean room environments, automated HEPA air handling systems, and untouched-by-hand filling protocols safeguard the integrity of every herbal extract.
+                We work with licensed third-party manufacturing partners and focus on product quality, transparent product information and customer service. Applicable manufacturing licences and certifications are maintained by the respective manufacturing facilities.
               </p>
               <div className="mt-6">
                 <button
                   onClick={() => onNavigate && onNavigate('products')}
                   className="inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-forest-light group"
                 >
-                  <span>Explore Our Certified Herbal Formulations</span>
+                  <span>Explore Our Herbal Formulations</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
               </div>
@@ -316,31 +336,25 @@ export function About({ onNavigate }) {
         </div>
       </section>
 
-      {/* 6. Certifications Strip */}
+      {/* 6. Manufacturing & Quality Standards Strip */}
       <section className="py-12 bg-forest text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h3 className="text-lg font-bold text-white mb-2">Our Certified Quality Accreditations</h3>
-          <p className="text-xs text-sand-warm/70 max-w-xl mx-auto mb-8">
-            Every product manufactured and marketed by Fibax Pharma is licensed and compliant with national regulatory statutory bodies.
+          <h3 className="text-lg font-bold text-white mb-2">Our Manufacturing &amp; Quality Standards</h3>
+          <p className="text-xs sm:text-sm text-sand-warm/80 max-w-3xl mx-auto mb-8 leading-relaxed">
+            We collaborate with licensed manufacturing partners and evaluate relevant manufacturing credentials and quality documentation. Applicable manufacturing licences and certifications are maintained by the respective manufacturing facilities.
           </p>
           <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
             <div className="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold">
-              WHO-GMP Certified
+              Licensed Third-Party Partners
             </div>
             <div className="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold">
-              ISO 9001:2015 Accredited
+              Credential &amp; Quality Documentation Review
             </div>
             <div className="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold">
-              Ministry of AYUSH Licensed
+              Facility-Maintained Licences &amp; Certifications
             </div>
             <div className="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold">
-              DCGI Approved Formulations
-            </div>
-            <div className="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold">
-              GLP Compliant Laboratory
-            </div>
-            <div className="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold">
-              100% Vegetarian & Halal Compliant
+              Transparent Product Information
             </div>
           </div>
         </div>
@@ -350,10 +364,10 @@ export function About({ onNavigate }) {
       <section className="py-16 bg-sand text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-black text-forest-deep">
-            Begin Your Natural Ayurvedic Healing Journey Today
+            Explore Our Ayurvedic &amp; Herbal Formulations
           </h2>
           <p className="text-sm text-charcoal-muted mt-3 max-w-2xl mx-auto">
-            Experience the revitalizing power of authentic herbs. Get free personalized dosage consultation, lab-tested classical formulations, and express doorstep delivery across India.
+            Browse our range of traditional formulations, botanical oils, syrups, powders, and personal care products with transparent information and reliable customer support across India.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <button
@@ -367,7 +381,7 @@ export function About({ onNavigate }) {
               onClick={() => onNavigate && onNavigate('contact')}
               className="px-8 py-3.5 rounded-xl bg-white text-forest border border-sand-border font-bold text-sm hover:bg-sand-warm shadow-xs transition-all"
             >
-              Contact Support &amp; Consultation
+              Contact Customer Support
             </button>
           </div>
         </div>

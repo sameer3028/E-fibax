@@ -1,15 +1,11 @@
 /**
- * Utility functions for product category mapping and filtering across the entire application.
- * 
+ * Utility functions for product category, wellness concern, and special collection
+ * mapping and filtering across the entire application.
+ *
  * SINGLE SOURCE OF TRUTH:
- * Use ONLY the category selected/assigned to a product in the Admin Portal (p.categoryId, p.category, p.categoryIds).
- * 
- * Do NOT determine category from:
- * - Product title/name
- * - Description
- * - Dosage form string
- * - Keywords or SKU
- * - Image or text matching
+ * Uses ONLY metadata assigned to a product in the Admin Portal / product database
+ * (p.categoryId, p.category, p.categoryIds, p.categories, p.dosageForm, p.concernId,
+ * p.concerns, p.isCombo, p.isBestseller, p.isFeatured, p.isNew).
  */
 
 export function isProductInCategory(product, targetCategory) {
@@ -29,7 +25,7 @@ export function isProductInCategory(product, targetCategory) {
     );
   }
 
-  // 2. If target is a specific format (e.g. syrups, powders), exclude explicit Combo products
+  // 2. If target is a specific format/sub-type, exclude explicit Combo products
   const isComboProduct = Boolean(
     product.isCombo === true ||
     product.categoryId === 'combos' ||
@@ -41,9 +37,21 @@ export function isProductInCategory(product, targetCategory) {
     return false;
   }
 
-  // 3. Get saved categories from product object
+  // 3. Get saved categories & Admin dosageForm metadata from product object
   const pCatId = product.categoryId ? String(product.categoryId).trim().toLowerCase() : '';
   const pCat = product.category ? String(product.category).trim().toLowerCase() : '';
+  const pForm = String(product.dosageForm || product.form || '').trim().toLowerCase();
+
+  // Specific Personal Care sub-types driven by Admin categoryId / dosageForm
+  if (target === 'facewash') {
+    return pCatId === 'facewash' || pCat === 'facewash' || pForm === 'facewash' || pForm === 'face wash';
+  }
+  if (target === 'soaps' || target === 'soap') {
+    return pCatId === 'soaps' || pCatId === 'soap' || pCat === 'soaps' || pCat === 'soap' || pForm === 'soap';
+  }
+  if (target === 'malt') {
+    return pCatId === 'malt' || pCat === 'malt' || /\bmalt\b/.test(pForm);
+  }
 
   // Direct match against primary saved category fields
   if (pCatId === target || pCat === target) return true;
@@ -78,5 +86,42 @@ export function isProductInCategory(product, targetCategory) {
     if (foundInCategories) return true;
   }
 
+  return false;
+}
+
+export function isProductInConcern(product, targetConcern) {
+  if (!targetConcern || targetConcern === 'all') return true;
+  if (!product) return false;
+
+  const target = String(targetConcern).trim().toLowerCase();
+  const matchesSingle = (val) => {
+    const clean = String(val || '').trim().toLowerCase();
+    if (!clean) return false;
+    if (clean === target) return true;
+    // Preserve joint combo assigned under legacy 'joint-pain-care'
+    if (target === 'joint-pain-relief' && clean === 'joint-pain-care') return true;
+    // Include 'skin-glow-acne' personal-care skin items under Skin Care
+    if (target === 'skin-personal-care' && clean === 'skin-glow-acne') return true;
+    return false;
+  };
+
+  if (matchesSingle(product.concernId) || matchesSingle(product.concernCategory)) {
+    return true;
+  }
+  if (Array.isArray(product.concerns) && product.concerns.some(matchesSingle)) {
+    return true;
+  }
+  return false;
+}
+
+export function isProductInCollection(product, targetCollection) {
+  if (!targetCollection || targetCollection === 'all') return true;
+  if (!product) return false;
+
+  const target = String(targetCollection).trim().toLowerCase();
+  if (target === 'bestsellers') return Boolean(product.isBestseller);
+  if (target === 'new-arrivals') return Boolean(product.isNew || product.isNewArrival);
+  if (target === 'featured') return Boolean(product.isFeatured);
+  if (target === 'combos') return isProductInCategory(product, 'combos');
   return false;
 }

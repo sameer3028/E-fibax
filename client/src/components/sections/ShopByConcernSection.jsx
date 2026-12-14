@@ -3,12 +3,14 @@ import { CONCERNS } from '../../data/concerns';
 import { useProducts } from '../../context/ProductContext';
 import { ProductCard } from '../common/ProductCard/ProductCard';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { getSanitizedConcernName } from '../../utils/homepageDisplaySanitizer';
 
 export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
   const { products } = useProducts();
   const [activeConcernSlug, setActiveConcernSlug] = useState('joint-pain-relief');
 
   const activeConcern = CONCERNS.find(c => c.slug === activeConcernSlug) || CONCERNS[0];
+  const activeConcernDisplayName = getSanitizedConcernName(activeConcern);
   
   // Get 8 products for this concern (2 rows of 4 cards), fallback to related bestsellers
   const concernProds = products.filter(p => p.concernId === activeConcernSlug);
@@ -25,7 +27,7 @@ export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
               Shop By <span className="text-brand">Category</span>
             </h2>
             <p className="text-xs text-charcoal-muted mt-0.5">
-              Select a herbal category to discover targeted Product
+              Select a category to explore our Ayurvedic formulations
             </p>
           </div>
           <button
@@ -41,6 +43,7 @@ export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar">
           {CONCERNS.map((c) => {
             const isActive = c.slug === activeConcernSlug;
+            const concernDisplayName = getSanitizedConcernName(c) || c.title;
             return (
               <button
                 key={c.id}
@@ -53,10 +56,10 @@ export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
               >
                 {c.image && (
                   <div className="w-5 h-5 rounded-full bg-white p-0.5 flex-shrink-0 flex items-center justify-center shadow-2xs">
-                    <img src={c.image} alt={c.name} className="w-full h-full object-contain" />
+                    <img src={c.image} alt={concernDisplayName} className="w-full h-full object-contain" />
                   </div>
                 )}
-                <span>{c.name || c.title}</span>
+                <span>{concernDisplayName}</span>
               </button>
             );
           })}
@@ -69,6 +72,7 @@ export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
               key={product.id}
               product={product}
               onSelectProduct={onSelectProduct}
+              homepageSanitized
             />
           ))}
         </div>
@@ -81,10 +85,10 @@ export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
             </div>
             <div>
               <p className="text-sm font-bold text-forest">
-                Looking for more targeted {activeConcern.name} treatments?
+                Explore more {activeConcernDisplayName} formulations
               </p>
               <p className="text-xs text-charcoal-muted">
-                Explore our full catalog of doctor-curated kwaths, ghritas, oils, and churnas.
+                Browse our catalog of traditional kwaths, oils, capsules, and churnas.
               </p>
             </div>
           </div>
@@ -92,7 +96,7 @@ export function ShopByConcernSection({ onSelectProduct, onViewAllConcern }) {
             onClick={() => onViewAllConcern && onViewAllConcern(activeConcernSlug)}
             className="px-5 py-2.5 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forest-deep shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 flex-shrink-0"
           >
-            <span>Explore All {activeConcern.name}</span>
+            <span>Explore All {activeConcernDisplayName}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

@@ -36,6 +36,7 @@ function StorefrontApp() {
   const [selectedBlogPost, setSelectedBlogPost] = useState(null);
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeConcern, setActiveConcern] = useState('all');
+  const [activeCollection, setActiveCollection] = useState('all');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isTrackOrderOpen, setIsTrackOrderOpen] = useState(false);
@@ -106,15 +107,17 @@ function StorefrontApp() {
 
       if (pathname === '/' || pathname === '') {
         setCurrentPage('home');
-        document.title = 'Fibax Pharma — Pure Herbal Formulations & Ayurvedic Excellence';
+        document.title = 'Fibax Ayurveda — Ayurvedic Formulations & Herbal Wellness';
       } else if (pathname === '/about' || pathname === '/industries' || pathname === '/global-reach') {
         setCurrentPage('about');
         document.title = 'About Us | Fibax Pharma';
       } else if (pathname === '/products' || pathname === '/shop') {
-        const cat = searchParams.get('category');
-        const con = searchParams.get('concern');
-        if (cat) setActiveCategory(cat);
-        if (con) setActiveConcern(con);
+        const cat = searchParams.get('category') || 'all';
+        const con = searchParams.get('concern') || 'all';
+        const col = searchParams.get('collection') || 'all';
+        setActiveCategory(cat);
+        setActiveConcern(con);
+        setActiveCollection(col);
         setCurrentPage('products');
         document.title = 'Ayurvedic Formulations & Products | Fibax Pharma';
       } else if (pathname.startsWith('/product/')) {
@@ -192,8 +195,9 @@ function StorefrontApp() {
   // Master navigation handler with clean URLs
   const handleNavigate = (pageId, params = null) => {
     if (params) {
-      if (params.category) setActiveCategory(params.category);
-      if (params.concern) setActiveConcern(params.concern);
+      if (params.category !== undefined) setActiveCategory(params.category || 'all');
+      if (params.concern !== undefined) setActiveConcern(params.concern || 'all');
+      if (params.collection !== undefined) setActiveCollection(params.collection || 'all');
       if (params.product) setSelectedProduct(params.product);
       if (params.post) setSelectedBlogPost(params.post);
     }
@@ -209,7 +213,7 @@ function StorefrontApp() {
     if (pageId === 'home') {
       targetUrl = '/';
       setCurrentPage('home');
-      document.title = 'Fibax Pharma — Pure Herbal Formulations & Ayurvedic Excellence';
+      document.title = 'Fibax Ayurveda — Ayurvedic Formulations & Herbal Wellness';
     } else if (pageId === 'about') {
       targetUrl = '/about';
       setCurrentPage('about');
@@ -218,8 +222,10 @@ function StorefrontApp() {
       const searchParams = new URLSearchParams();
       const cat = params?.category !== undefined ? params.category : activeCategory;
       const con = params?.concern !== undefined ? params.concern : activeConcern;
+      const col = params?.collection !== undefined ? params.collection : activeCollection;
       if (cat && cat !== 'all') searchParams.set('category', cat);
       if (con && con !== 'all') searchParams.set('concern', con);
+      if (col && col !== 'all') searchParams.set('collection', col);
       const qs = searchParams.toString();
       targetUrl = qs ? `/products?${qs}` : '/products';
       setCurrentPage('products');
@@ -280,6 +286,7 @@ function StorefrontApp() {
     const cat = categorySlug || 'all';
     setActiveCategory(cat);
     setActiveConcern('all');
+    setActiveCollection('all');
     setCurrentPage('products');
     const url = cat !== 'all' ? `/products?category=${encodeURIComponent(cat)}` : '/products';
     navigateTo(url);
@@ -291,6 +298,7 @@ function StorefrontApp() {
     const con = concernSlug || 'all';
     setActiveConcern(con);
     setActiveCategory('all');
+    setActiveCollection('all');
     setCurrentPage('products');
     const url = con !== 'all' ? `/products?concern=${encodeURIComponent(con)}` : '/products';
     navigateTo(url);
@@ -384,8 +392,14 @@ function StorefrontApp() {
                 products={products}
                 initialCategory={activeCategory}
                 initialConcern={activeConcern}
+                initialCollection={activeCollection}
                 onSelectProduct={handleSelectProduct}
                 onNavigate={handleNavigate}
+                onFilterStateChange={({ category, concern, collection }) => {
+                  setActiveCategory(category || 'all');
+                  setActiveConcern(concern || 'all');
+                  setActiveCollection(collection || 'all');
+                }}
               />
             )}
 

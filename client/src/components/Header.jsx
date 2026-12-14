@@ -44,7 +44,7 @@ export function Header({
           <div className="flex items-center gap-4 text-[11px] sm:text-xs">
             <span className="flex items-center gap-1.5 font-medium text-emerald-300">
               <ShieldCheck className="h-3.5 w-3.5 text-leaf" />
-              <span>WHO-GMP & AYUSH Certified Formulations</span>
+              <span>Traditional Ayurvedic &amp; Herbal Formulations</span>
             </span>
             <span className="hidden md:inline text-white/40">|</span>
             <span className="hidden md:flex items-center gap-1.5 text-sand-warm font-normal">
@@ -106,7 +106,7 @@ export function Header({
               >
                 <span className="flex items-center gap-2">
                   <Search className="h-4 w-4 text-forest" />
-                  <span>Search 250+ Ayurvedic syrups, capsules, oils, churnas...</span>
+                  <span>Search Ayurvedic syrups, capsules, oils, churnas...</span>
                 </span>
                 <span className="bg-white px-2 py-0.5 rounded-full border border-sand-border text-[10px] font-bold text-forest">
                   Ctrl + K
@@ -125,15 +125,15 @@ export function Header({
                 <Search className="h-5 w-5" />
               </button>
 
-              {/* Doctor / Ayurveda WhatsApp Contact */}
+              {/* Customer Support WhatsApp Contact */}
               <a
-                href="https://wa.me/918872544458?text=Hello%20Fibax%20Ayurveda,%20I%20need%20assistance%20with%20Ayurvedic%20products%20and%20consultation"
+                href="https://wa.me/918872544458?text=Hello%20Fibax%20Ayurveda,%20I%20need%20assistance%20with%20product%20information"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-leaf-soft text-forest font-semibold border border-leaf-border text-xs hover:bg-leaf/20 transition-colors"
               >
                 <PhoneCall className="h-3.5 w-3.5 text-forest" />
-                <span>Ayurveda Support</span>
+                <span>Customer Support</span>
               </a>
 
               {/* Customer Account Button (Sign In or Profile) */}

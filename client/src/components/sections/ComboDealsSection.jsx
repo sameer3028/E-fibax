@@ -3,6 +3,7 @@ import { useProducts } from '../../context/ProductContext';
 import { useCart } from '../../context/CartContext';
 import { formatPrice } from '../../lib/utils';
 import { isProductInCategory } from '../../utils/categoryUtils';
+import { getSanitizedProductDisplay } from '../../utils/homepageDisplaySanitizer';
 import { ArrowRight } from 'lucide-react';
 
 export function ComboDealsSection({ onSelectProduct, onExploreCombos }) {
@@ -33,7 +34,7 @@ export function ComboDealsSection({ onSelectProduct, onExploreCombos }) {
               Combo <span className="text-amber-warm">Deals</span>
             </h2>
             <p className="text-xs text-charcoal-muted mt-0.5">
-              Synergistic formulas designed to be taken together for enhanced relief
+              Curated multi-product herbal bundles for daily wellness routines
             </p>
           </div>
           <button
@@ -50,6 +51,7 @@ export function ComboDealsSection({ onSelectProduct, onExploreCombos }) {
           {activeCombos.map((deal) => {
             const isOut = deal.inStock === false || deal.stockQuantity === undefined || deal.stockQuantity === null || Number(deal.stockQuantity) <= 0;
             const discountPercent = deal.discountPercent || (deal.mrp > deal.salePrice ? Math.round(((deal.mrp - deal.salePrice) / deal.mrp) * 100) : 0);
+            const displayDeal = getSanitizedProductDisplay(deal);
 
             return (
               <div
@@ -61,7 +63,7 @@ export function ComboDealsSection({ onSelectProduct, onExploreCombos }) {
                 <div className="flex items-center justify-center flex-shrink-0 bg-sand/60 p-2 rounded-xl w-20 h-20 sm:w-24 sm:h-24 overflow-hidden border border-sand-border">
                   <img
                     src={deal.featuredImage || '/uploads/piles-kit.png'}
-                    alt={deal.title}
+                    alt={displayDeal.title}
                     className="w-full h-full object-contain transform group-hover:scale-105 transition-transform"
                   />
                 </div>
@@ -74,11 +76,11 @@ export function ComboDealsSection({ onSelectProduct, onExploreCombos }) {
                     </span>
                   )}
                   <h4 className="font-heading font-bold text-sm text-forest-deep mt-1 truncate group-hover:text-brand transition-colors">
-                    {deal.title}
+                    {displayDeal.title}
                   </h4>
-                  {deal.shortDesc && (
+                  {displayDeal.shortDesc && (
                     <p className="text-[11px] text-charcoal-muted line-clamp-1 mt-0.5">
-                      {deal.shortDesc}
+                      {displayDeal.shortDesc}
                     </p>
                   )}
                   <div className="flex items-center justify-center sm:justify-start gap-2 mt-1.5">

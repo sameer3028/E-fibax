@@ -67,13 +67,13 @@ export function BestsellersSection({ products, onSelectProduct, onViewAll }) {
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand uppercase tracking-wider mb-1">
               <Sparkles className="h-3.5 w-3.5 text-brand" />
-              <span>Customer Favorites & Highest Rated</span>
+              <span>FEATURED AYURVEDIC FORMULATIONS</span>
             </div>
             <h2 className="font-heading text-xl sm:text-3xl md:text-4xl font-extrabold text-forest-deep tracking-tight">
               Our Most Trusted Ayurvedic Product
             </h2>
             <p className="text-xs sm:text-sm text-charcoal-muted mt-1.5">
-              Tried, tested Product for natural healing
+              Traditional Ayurvedic formulations crafted for everyday wellness
             </p>
           </div>
 
@@ -132,6 +132,7 @@ export function BestsellersSection({ products, onSelectProduct, onViewAll }) {
               <ProductCard
                 product={product}
                 onSelectProduct={onSelectProduct}
+                homepageSanitized
               />
             </div>
           ))}
@@ -140,7 +141,7 @@ export function BestsellersSection({ products, onSelectProduct, onViewAll }) {
         {/* Mobile Swipe Hint */}
         <div className="flex items-center justify-between mt-2 pt-2 text-xs text-charcoal-muted border-t border-sand-border/50 sm:hidden">
           <span>← Swipe horizontally to explore →</span>
-          <span className="font-semibold text-forest">{displayProducts.length} Top Remedies</span>
+          <span className="font-semibold text-forest">{displayProducts.length} Featured Products</span>
         </div>
       </div>
     </section>

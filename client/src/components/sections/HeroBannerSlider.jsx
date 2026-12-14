@@ -1,4 +1,5 @@
 import { apiRequest } from "../../utils/api";
+import { sanitizeHomepageBanner } from "../../utils/homepageDisplaySanitizer";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -6,9 +7,9 @@ import { ArrowRight } from "lucide-react";
 export const HERO_SLIDES = [
   {
     id: "banner_multivitamin",
-    title: "Natural Source of Multivitamin Daily Nutritional Syrup 500ml",
-    subtitle: "Complete Daily Nutrition for a Stronger & Healthier You",
-    badge: "TOP SELLER",
+    title: "Daily Nutritional Multivitamin Syrup 500ml",
+    subtitle: "Complete Daily Nutrition with Ayurvedic Herbs",
+    badge: "FEATURED",
     chipLabel: "Daily Multivitamin",
     image: "/banners/banner-multivitamin.jpg",
     desktopImage: "/banners/banner-multivitamin.jpg",
@@ -21,10 +22,10 @@ export const HERO_SLIDES = [
   },
   {
     id: "banner_axe_ortho",
-    title: "Axe Ortho+ Ayurvedic Care for Healthy Joints & Active Life",
-    subtitle: "The power of Oil + Syrup + Capsules for complete joint support",
-    badge: "TRIPLE THERAPY",
-    chipLabel: "Axe Ortho+ Joint Care",
+    title: "Axe Ortho Ayurvedic Joint & Mobility Care",
+    subtitle: "Herbal Oil + Syrup + Capsules for daily joint comfort",
+    badge: "COMBO CARE",
+    chipLabel: "Axe Ortho Joint Care",
     image: "/banners/banner-axe-ortho.jpg",
     desktopImage: "/banners/banner-axe-ortho.jpg",
     mobileImage: "",
@@ -32,13 +33,13 @@ export const HERO_SLIDES = [
     concernSlug: "pain-joint-care",
     primaryBtnText: "Shop Now",
     primaryBtnUrl: "product/axe-ortho-syrup",
-    alt: "Fibax Ayurveda Axe Ortho Joint Care Oil Syrup Capsules Banner"
+    alt: "Fibax Ayurveda Axe Ortho Oil Syrup Capsules Banner"
   },
   {
     id: "banner_triphala",
     title: "Ancient Herbal Care for Modern Life - Triphala Kashayam 500ml",
-    subtitle: "Daily Cleansing. Natural Balance. 100% Pure Herbs",
-    badge: "HERBAL DETOX",
+    subtitle: "Daily Digestive Wellness & Herbal Balance",
+    badge: "HERBAL CARE",
     chipLabel: "Triphala Kashayam",
     image: "/banners/banner-triphala.jpg",
     desktopImage: "/banners/banner-triphala.jpg",
@@ -47,7 +48,7 @@ export const HERO_SLIDES = [
     concernSlug: "digestion-gut-health",
     primaryBtnText: "Shop Now",
     primaryBtnUrl: "products?concern=digestion-gut-health",
-    alt: "Fibax Ayurveda Triphala Kashayam Daily Cleansing 500ml Banner"
+    alt: "Fibax Ayurveda Triphala Kashayam 500ml Banner"
   }
 ];
 
@@ -156,7 +157,7 @@ export function HeroBannerSlider({
       try {
         const res = await apiRequest(`/api/website/home-banners/active?_t=${Date.now()}`);
         if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          const formatted = res.data.map((b, idx) => ({
+          const formatted = res.data.map((b, idx) => sanitizeHomepageBanner({
             id: b.id || ('slide-' + idx),
             title: b.heading || b.title || 'Fibax Ayurveda',
             subtitle: b.description || b.subtitle || '',

@@ -2,9 +2,9 @@ export const BLOG_POSTS = [
   {
     id: 1,
     slug: '5-ayurvedic-herbs-to-cleanse-sluggish-liver',
-    title: '5 Ayurvedic Herbs to Cleanse Sluggish Liver & Restore SGPT Naturally',
+    title: '5 Classical Ayurvedic Herbs Used in Traditional Wellness Routines',
     category: 'Liver Detox',
-    tag: 'Liver Health',
+    tag: 'Herbal Wellness',
     date: 'Sep 10, 2026',
     readTime: '4 min read',
     author: {
@@ -15,7 +15,7 @@ export const BLOG_POSTS = [
     colorBlock: 'bg-[#581c87] text-white',
     badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
     image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&auto=format&fit=crop&q=80',
-    excerpt: 'Discover how Bhumi Amla, Punarnava, and Kutki work in synergy to flush accumulated hepatic toxins, lower fatty liver markers, and boost enzyme performance.',
+    excerpt: 'An overview of Bhumi Amla, Punarnava, and Kutki and their traditional roles in Ayurvedic digestive and dietary practices.',
     content: `The liver is the primary metabolic engine of the human body (known as Yakrit in Classical Ayurveda). Modern sedentary habits, alcohol, and refined seed oils overburden the liver with toxins (Ama), leading to sluggish bile flow, elevated SGOT/SGPT enzymes, and fatty deposits.
 
 ### The 5 Potent Ayurvedic Liver Rejuvenators:
@@ -31,9 +31,9 @@ export const BLOG_POSTS = [
   {
     id: 2,
     slug: 'golden-ayurvedic-rule-for-ending-chronic-acidity',
-    title: 'The Golden Ayurvedic Rule for Ending Chronic Acidity and Severe Bloating',
+    title: 'Ayurvedic Mealtime Habits for Everyday Digestive Comfort',
     category: 'Digestion & Gut',
-    tag: 'Gut Wellness',
+    tag: 'Digestive Wellness',
     date: 'Sep 05, 2026',
     readTime: '5 min read',
     author: {
@@ -44,7 +44,7 @@ export const BLOG_POSTS = [
     colorBlock: 'bg-[#9a3412] text-white',
     badgeColor: 'bg-orange-100 text-orange-800 border-orange-200',
     image: 'https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=800&auto=format&fit=crop&q=80',
-    excerpt: 'Mastering Agni: Why drinking chilled water during meals dampens digestive enzymes and how warm carminative swaras restore digestion permanently.',
+    excerpt: 'Understanding traditional Ayurvedic guidance on warm water, mindful eating, and culinary spices for daily digestive balance.',
     content: `Chronic hyperacidity (Amlapitta) is not simply excess acid—it is caused by a weakened digestive fire (Manda Agni) allowing undigested food to ferment in the duodenum.
 
 When cold water or aerated beverages are consumed with spicy meals, the thermal temperature of the stomach drops instantly, neutralizing pepsin and digestive enzymes.
@@ -57,9 +57,9 @@ When cold water or aerated beverages are consumed with spicy meals, the thermal 
   {
     id: 3,
     slug: 'ayurvedic-remedies-for-joint-pain-and-morning-stiffness',
-    title: 'Ayurvedic Remedies for Joint Pain: Ending Morning Stiffness Naturally',
+    title: 'Shallaki & Guggulu: Traditional Botanicals for Joint Mobility',
     category: 'Joint Care',
-    tag: 'Pain Recovery',
+    tag: 'Joint Care',
     date: 'Aug 29, 2026',
     readTime: '6 min read',
     author: {
@@ -70,7 +70,7 @@ When cold water or aerated beverages are consumed with spicy meals, the thermal 
     colorBlock: 'bg-[#285238] text-white',
     badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     image: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=800&auto=format&fit=crop&q=80',
-    excerpt: 'How Shallaki and Guggulu reduce systemic joint inflammation, rebuild synovial fluid, and improve pain-free mobility without NSAID side effects.',
+    excerpt: 'Exploring how classical Ayurvedic herbs and gentle daily movement practices are traditionally used to support flexibility.',
     content: `In Ayurveda, arthritis and chronic joint pain are classified under Sandhivata (degenerative osteoarthritis) and Amavata (rheumatoid inflammation). Both occur when vitiated Vata dosha accumulates in the bone joints, drying out synovial lubrication (Sleshaka Kapha).
 
 ### Nature's Most Potent Anti-Inflammatory Trio:
@@ -83,7 +83,7 @@ When cold water or aerated beverages are consumed with spicy meals, the thermal 
     slug: 'ashwagandha-vs-safed-musli-choosing-vitality-root',
     title: 'Ashwagandha vs. Safed Musli: Choosing the Right Vitality Root for Energy',
     category: 'Vitality & Stamina',
-    tag: 'Men Stamina',
+    tag: 'Vitality',
     date: 'Aug 22, 2026',
     readTime: '4 min read',
     author: {
@@ -94,7 +94,7 @@ When cold water or aerated beverages are consumed with spicy meals, the thermal 
     colorBlock: 'bg-[#1e293b] text-white',
     badgeColor: 'bg-slate-100 text-slate-800 border-slate-200',
     image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?w=800&auto=format&fit=crop&q=80',
-    excerpt: 'A complete breakdown of adaptogenic root pharmacology, cortisol regulation, testosterone support, and endurance enhancement.',
+    excerpt: 'Comparing two classical Rasayana roots—Ashwagandha and Safed Musli—their traditional properties, preparation, and daily usage.',
     content: `Both Ashwagandha (Withania somnifera) and Safed Musli (Chlorophytum borivilianum) are classified as premier Vajikarana Rasayanas in classical texts. However, their pharmacological actions address different facets of human vitality:
 
 - **Ashwagandha**: The premier adaptogen. Works primarily on the nervous system and adrenal glands to suppress cortisol and elevate restorative deep sleep.
@@ -394,7 +394,7 @@ Crafted through an intricate 72-hour decoction of Kashmiri Saffron (Kumkuma), Ch
     slug: 'safed-musli-and-kaunch-beej-guide-for-men',
     title: 'Kaunch Beej & Safed Musli: Natural Testosterone and Neuromuscular Strength',
     category: 'Vitality & Stamina',
-    tag: 'Men Stamina',
+    tag: 'Vitality',
     date: 'May 24, 2026',
     readTime: '5 min read',
     author: {

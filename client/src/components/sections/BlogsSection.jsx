@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, ArrowRight, BookOpen } from 'lucide-react';
 import { BLOG_POSTS } from '../../data/blogs';
 import { apiRequest } from '../../utils/api';
+import { sanitizeHomepageBlog } from '../../utils/homepageDisplaySanitizer';
 
 export function BlogsSection({ onNavigate }) {
-  const [articles, setArticles] = useState(BLOG_POSTS.slice(0, 4));
+  const [articles, setArticles] = useState(BLOG_POSTS.slice(0, 4).map(sanitizeHomepageBlog));
 
   useEffect(() => {
     let isMounted = true;
@@ -12,7 +13,7 @@ export function BlogsSection({ onNavigate }) {
       try {
         const res = await apiRequest('/api/blogs?limit=4');
         if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          setArticles(res.data.slice(0, 4));
+          setArticles(res.data.slice(0, 4).map(sanitizeHomepageBlog));
         }
       } catch (err) {
         console.warn('Fallback to static blogs for BlogsSection:', err);
@@ -51,7 +52,7 @@ export function BlogsSection({ onNavigate }) {
               <span>Ayurvedic Wellness Journal</span>
             </div>
             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-forest-deep tracking-tight">
-              Evidence-Based <span className="text-brand">Herbal Insights</span>
+              Traditional <span className="text-brand">Herbal Journal</span>
             </h2>
           </div>
           <button

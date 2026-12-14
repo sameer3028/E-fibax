@@ -56,11 +56,11 @@ const DEFAULT_CONFIG = {
     highlight: 'GET FLAT ₹100 OFF',
     suffix: 'ON 1ST ORDER'
   },
-  description: 'Join over 1,00,000+ members enjoying direct-to-home priority dispatch, complimentary Doctor WhatsApp consultations, and seasonal discount coupons.',
+  description: 'Join Fibax Wellness Club for direct-to-home priority dispatch, customer support assistance, and seasonal discount coupons.',
   benefits: [
     { id: 'b1', text: 'Free Delhivery tracking on all orders', icon: 'truck', enabled: true },
-    { id: 'b2', text: 'Direct Ayurvedic Vaidya consultation', icon: 'phone', enabled: true },
-    { id: 'b3', text: 'Fresh farm harvest priority batches', icon: 'leaf', enabled: true },
+    { id: 'b2', text: 'Dedicated customer support assistance', icon: 'phone', enabled: true },
+    { id: 'b3', text: 'Selected botanical batches', icon: 'leaf', enabled: true },
     { id: 'b4', text: 'Cash on Delivery + UPI accepted', icon: 'shield', enabled: true }
   ],
   ctaButton: {
