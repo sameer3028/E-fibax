@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../utils/api';
+import { sanitizeLegalHtmlForDisplay } from '../utils/legalDisplaySanitizer';
 import {
   FileText,
   Printer,
@@ -291,7 +292,7 @@ export function Terms({ onNavigate }) {
             {legalData && legalData.content ? (
               <div
                 className="legal-html-prose space-y-8"
-                dangerouslySetInnerHTML={{ __html: legalData.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeLegalHtmlForDisplay(legalData.content) }}
               />
             ) : (
               <>
@@ -327,7 +328,7 @@ export function Terms({ onNavigate }) {
                 </h2>
               </div>
               <p>
-                Fibax Ayurveda is a direct-to-consumer (B2C) commercial brand dedicated to formulating, marketing, and supplying classical and proprietary Ayurvedic medicines, botanical juices, therapeutic oils, churnas, nutraceutical dietary supplements, and herbal personal-care formulations.
+                Fibax Ayurveda is a direct-to-consumer (B2C) commercial brand dedicated to marketing and supplying Ayurvedic and herbal formulations, botanical juices, herbal oils, powders, nutritional supplements, and personal-care products.
               </p>
               <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-sand-border space-y-2 text-xs">
                 <p><strong>Trading & Business Identity:</strong> Fibax Pharma</p>
@@ -451,7 +452,7 @@ export function Terms({ onNavigate }) {
                   <span>Important Healthcare & Medical Disclaimer</span>
                 </div>
                 <p>
-                  The products and educational health articles featured on this Website are Ayurvedic proprietary medicines, classical preparations, herbal health tonics, or nutritional supplements designed to assist general wellness and natural balance.
+                  The products and educational articles featured on this Website are Ayurvedic herbal preparations, botanical blends, or nutritional supplements intended for general wellness.
                 </p>
                 <p>
                   <strong>No Substitute for Professional Medical Advice:</strong> Website descriptions, ingredient spotlights, customer testimonials, and wellness blogs are provided strictly for educational and informational purposes. They must NEVER be treated as, or used in substitution for, professional medical diagnosis, clinical evaluation, or doctor's treatment.
@@ -460,7 +461,7 @@ export function Terms({ onNavigate }) {
                   <strong>No Therapeutic Disease Guarantee:</strong> Fibax Ayurveda does not represent or guarantee that any herbal product will cure, prevent, or treat any acute or chronic disease, condition, or pathology unless explicitly substantiated and authorized under Indian AYUSH licensing rules. Individual physiological responses vary naturally according to personal constitutional balance (Prakriti), age, diet, physical activity, and existing health status.
                 </p>
                 <p>
-                  <strong>Medical Consultation Recommended:</strong> You should always consult an Ayurvedic practitioner, registered medical doctor, or qualified physician before beginning any new herbal regimen, particularly if you are pregnant, nursing, have an existing medical condition (such as diabetes, hypertension, cardiac disorders, or renal ailments), or are taking concurrent allopathic medications.
+                  <strong>Medical Consultation Recommended:</strong> You should always consult a qualified healthcare professional before beginning any new herbal regimen, particularly if you are pregnant, nursing, have an existing medical condition (such as diabetes, hypertension, cardiac disorders, or renal ailments), or are taking concurrent allopathic medications.
                 </p>
                 <p>
                   <strong>Adverse Reactions:</strong> While Ayurvedic formulations utilize natural botanicals, individual biological sensitivities or allergies may occasionally occur. Discontinue consumption or application immediately and seek professional medical attention if you experience unexpected nausea, rash, irritation, or other adverse symptoms.
@@ -974,7 +975,7 @@ export function Terms({ onNavigate }) {
                   <a href="tel:+918872544458" className="text-charcoal hover:underline block font-medium">
                     +91 8872544458
                   </a>
-                  <p className="text-[10px] text-charcoal-muted">Direct Doctor & Support Line</p>
+                  <p className="text-[10px] text-charcoal-muted">Customer Support Line</p>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-sand-border space-y-1">

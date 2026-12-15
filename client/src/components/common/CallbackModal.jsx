@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   PhoneCall,
   Clock,
@@ -44,10 +44,10 @@ export const DEFAULT_CALLBACK_CONFIG = {
   showOnMobile: true,
   popupEnabled: true,
   header: {
-    badgeText: 'FREE AYURVEDIC CARE CALLBACK',
+    badgeText: 'CUSTOMER PRODUCT SUPPORT',
     badgeIcon: 'phone',
-    heading: 'Request a Doctor Call Back',
-    description: 'Leave your contact details and our certified Ayurvedic health consultants will call you back at your preferred time.',
+    heading: 'Request a Support Call Back',
+    description: 'Leave your contact details and our customer product support team will call you back at your preferred time.',
     bgColor: '#173e27',
     headingColor: '#ffffff',
     descriptionColor: 'rgba(243, 238, 221, 0.9)',
@@ -93,19 +93,19 @@ export const DEFAULT_CALLBACK_CONFIG = {
       id: 'concern',
       name: 'concern',
       type: 'select',
-      label: 'Health Concern',
-      placeholder: 'Select your health concern',
+      label: 'Product Inquiry Topic',
+      placeholder: 'Select inquiry topic',
       required: false,
       enabled: true,
       system: true,
       order: 4,
       options: [
-        'General Ayurvedic Consultation',
-        'Joint & Pain Care',
-        'Digestive & Gut Health',
+        'General Product Inquiry',
+        'Joint & Mobility Wellness',
+        'Digestive Wellness',
         'Hair & Skin Care',
         'Women\'s Wellness',
-        'Men\'s Wellness',
+        'Men\'s Daily Wellness',
         'Other'
       ]
     },
@@ -131,8 +131,8 @@ export const DEFAULT_CALLBACK_CONFIG = {
       id: 'notes',
       name: 'notes',
       type: 'textarea',
-      label: 'Additional Notes / Symptoms',
-      placeholder: 'e.g. Joint pain in knees for 3 months, looking for herbal syrup or oil recommendations...',
+      label: 'Additional Notes / Questions',
+      placeholder: 'e.g. Looking for product availability, pack options, or order details...',
       maxLength: 300,
       required: false,
       enabled: true,
@@ -149,7 +149,7 @@ export const DEFAULT_CALLBACK_CONFIG = {
   },
   privacy: {
     enabled: true,
-    message: 'Your number is 100% private. No spam, only genuine Ayurvedic assistance.',
+    message: 'Your number is strictly confidential and used only for responding to your product inquiry.',
     textColor: '#6b7280',
     icon: 'shield'
   },
@@ -165,6 +165,104 @@ export const DEFAULT_CALLBACK_CONFIG = {
     buttonBorderRadius: '12px'
   }
 };
+
+const CALLBACK_OPTION_LABEL_MAP = {
+  'General Ayurvedic Consultation': 'General Product Inquiry',
+  'Joint & Pain Care': 'Joint & Mobility Wellness',
+  'Digestive & Gut Health': 'Digestive Wellness',
+  'Chronic Diabetes Support': 'Daily Nutrition',
+  'Immunity & Vitality': 'General Wellness',
+  'Hair & Skin Care': 'Hair & Skin Care',
+  "Women's Wellness": "Women's Wellness",
+  "Men's Wellness": "Men's Daily Wellness",
+  'Other': 'Other'
+};
+
+function sanitizeCallbackConfigForDisplay(rawConfig) {
+  if (!rawConfig || typeof rawConfig !== 'object') return DEFAULT_CALLBACK_CONFIG;
+  const rawHeader = rawConfig.header || {};
+  const headerBadge = String(rawHeader.badgeText || '');
+  const headerHeading = String(rawHeader.heading || '');
+  const headerDesc = String(rawHeader.description || '');
+  const rawPrivacy = rawConfig.privacy || {};
+  const privacyMsg = String(rawPrivacy.message || '');
+  const rawSubmit = rawConfig.submitButton || {};
+  const submitText = String(rawSubmit.text || '');
+
+  const normalizedFields = Array.isArray(rawConfig.fields)
+    ? rawConfig.fields.map((field) => {
+        if (field.id === 'concern') {
+          const rawOpts = Array.isArray(field.options) ? field.options : [];
+          const mappedOpts = rawOpts.map((opt) => CALLBACK_OPTION_LABEL_MAP[opt] || opt);
+          if (!mappedOpts.includes('General Product Inquiry')) {
+            mappedOpts.unshift('General Product Inquiry');
+          }
+          return {
+            ...field,
+            label: /health|concern|medical|area/i.test(field.label || '') ? 'Product Inquiry Topic' : field.label,
+            placeholder: /health|concern|area/i.test(field.placeholder || '') ? 'Select inquiry topic' : field.placeholder,
+            options: [...new Set(mappedOpts)],
+          };
+        }
+        if (field.id === 'notes') {
+          return {
+            ...field,
+            label: /symptoms|medical|concern|notes/i.test(field.label || '') ? 'Additional Notes / Questions' : field.label,
+            placeholder: /joint pain|syrup or oil recommendations|symptom|duration|current medicines/i.test(field.placeholder || '')
+              ? 'e.g. Looking for product availability, pack options, or order details...'
+              : field.placeholder,
+          };
+        }
+        if (field.id === 'name') {
+          return {
+            ...field,
+            label: /patient/i.test(field.label || '') ? 'Full Name' : field.label,
+            placeholder: /patient/i.test(field.placeholder || '') ? 'e.g. Ramesh Kumar' : field.placeholder,
+          };
+        }
+        if (field.id === 'preferredTime') {
+          return {
+            ...field,
+            label: /discussion/i.test(field.label || '') ? 'Preferred Callback Time' : field.label,
+          };
+        }
+        if (/patient/i.test(field.label || '')) {
+          return {
+            ...field,
+            label: field.label.replace(/patient\s*/gi, '').trim() || 'Details',
+          };
+        }
+        return field;
+      })
+    : DEFAULT_CALLBACK_CONFIG.fields;
+
+  return {
+    ...rawConfig,
+    header: {
+      ...rawHeader,
+      badgeText: /ayurvedic|doctor|consultation|vaidya|care callback/i.test(headerBadge)
+        ? 'CUSTOMER PRODUCT SUPPORT'
+        : headerBadge,
+      heading: /doctor|vaidya|consultation/i.test(headerHeading) || headerHeading === 'Request a Call Back'
+        ? 'Request a Support Call Back'
+        : headerHeading,
+      description: /health consultants|certified experts|ayurvedic|call you back|doctor|vaidya/i.test(headerDesc)
+        ? 'Leave your contact details and our customer product support team will call you back at your preferred time.'
+        : headerDesc,
+    },
+    fields: normalizedFields,
+    submitButton: {
+      ...rawSubmit,
+      text: /vaidya|doctor|consultation/i.test(submitText) ? 'Request Call Back Now' : submitText,
+    },
+    privacy: {
+      ...rawPrivacy,
+      message: /ayurvedic|100% private|health records|medical guidelines|consultation/i.test(privacyMsg)
+        ? 'Your contact details are confidential and used only for responding to your product inquiry.'
+        : privacyMsg,
+    },
+  };
+}
 
 export function CallbackModal({
   isOpen,
@@ -206,7 +304,11 @@ export function CallbackModal({
     return () => { isMounted = false; };
   }, [previewConfig, isOpen]);
 
-  const config = previewConfig || liveConfig || DEFAULT_CALLBACK_CONFIG;
+  const rawConfig = previewConfig || liveConfig || DEFAULT_CALLBACK_CONFIG;
+  const config = useMemo(
+    () => (previewConfig ? rawConfig : sanitizeCallbackConfigForDisplay(rawConfig)),
+    [previewConfig, rawConfig]
+  );
 
   // Initialize form state dynamically from active fields
   useEffect(() => {
@@ -289,7 +391,7 @@ export function CallbackModal({
     setSubmitting(true);
 
     // Construct enriched message from custom fields & notes
-    const selectedConcern = formData.concern || 'General Ayurvedic Consultation';
+    const selectedConcern = formData.concern || 'General Product Inquiry';
     const selectedSlot = formData.preferredTime || 'Not specified';
     const notesText = (formData.notes || '').trim();
 
@@ -316,7 +418,7 @@ export function CallbackModal({
           status: 'New',
           customFields: customFields.reduce((acc, f) => { acc[f.id] = formData[f.id] || ''; return acc; }, {}),
           experience: `Callback Request - ${selectedConcern}`,
-          message: messageParts.join(' | ') || 'Doctor callback request',
+          message: messageParts.join(' | ') || 'Customer product support callback request',
           hp_field: formData.hp_field
         })
       });
@@ -405,7 +507,7 @@ export function CallbackModal({
           style={{ color: config.header?.headingColor || '#ffffff' }}
           className="text-lg sm:text-2xl font-black tracking-tight pr-9 sm:pr-0 leading-snug"
         >
-          {config.header?.heading || 'Request a Doctor Call Back'}
+          {config.header?.heading || 'Request a Support Call Back'}
         </h2>
 
         {/* Description */}
@@ -433,16 +535,16 @@ export function CallbackModal({
               Callback Request Received!
             </h3>
             <p className="text-xs sm:text-sm text-charcoal-muted max-w-sm mx-auto leading-relaxed mb-5 sm:mb-6">
-              Thank you! Our Ayurvedic care team has received your request and will call you back shortly during your chosen time slot.
+              Thank you! Our Customer Product Support team has received your inquiry and will call you back shortly during your preferred time slot.
             </p>
             <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-sand border border-sand-border text-xs text-charcoal mb-5 sm:mb-6 text-left space-y-1.5 max-w-sm mx-auto">
               <p className="font-semibold text-forest flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                <span>100% Free &amp; Confidential Consultation</span>
+                <span>Customer Product Support &amp; General Product Inquiry</span>
               </p>
               <p className="text-[11px] text-charcoal-muted leading-relaxed">
-                • AYUSH Certified Ayurvedic Physician review<br />
-                • Dosage &amp; diet recommendations customized for you
+                • Dedicated product &amp; order support team<br />
+                • Product details, pack options &amp; dispatch updates
               </p>
             </div>
             <button

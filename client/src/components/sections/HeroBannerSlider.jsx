@@ -13,7 +13,7 @@ export const HERO_SLIDES = [
     chipLabel: "Daily Multivitamin",
     image: "/banners/banner-multivitamin.jpg",
     desktopImage: "/banners/banner-multivitamin.jpg",
-    mobileImage: "",
+    mobileImage: "/banners/banner-multivitamin-mobile.png",
     productSlug: "ayurvedic-multivitamin-syrup",
     concernSlug: "immunity-vitality",
     primaryBtnText: "Shop Now",
@@ -22,30 +22,30 @@ export const HERO_SLIDES = [
   },
   {
     id: "banner_axe_ortho",
-    title: "Axe Ortho Ayurvedic Joint & Mobility Care",
-    subtitle: "Herbal Oil + Syrup + Capsules for daily joint comfort",
+    title: "Axe Ortho+ Herbal Care Range",
+    subtitle: "Available in Syrup (200ml), Oil (60ml) & Capsules",
     badge: "COMBO CARE",
-    chipLabel: "Axe Ortho Joint Care",
+    chipLabel: "Axe Ortho+ Range",
     image: "/banners/banner-axe-ortho.jpg",
     desktopImage: "/banners/banner-axe-ortho.jpg",
-    mobileImage: "",
+    mobileImage: "/banners/banner-axe-ortho-mobile.png",
     productSlug: "axe-ortho-oil",
-    concernSlug: "pain-joint-care",
+    concernSlug: "joint-pain-relief",
     primaryBtnText: "Shop Now",
     primaryBtnUrl: "product/axe-ortho-syrup",
     alt: "Fibax Ayurveda Axe Ortho Oil Syrup Capsules Banner"
   },
   {
     id: "banner_triphala",
-    title: "Ancient Herbal Care for Modern Life - Triphala Kashayam 500ml",
-    subtitle: "Daily Digestive Wellness & Herbal Balance",
-    badge: "HERBAL CARE",
+    title: "Triphala Kashayam 500ml",
+    subtitle: "Traditional Three-Fruit Formulation",
+    badge: "HERBAL BLEND",
     chipLabel: "Triphala Kashayam",
     image: "/banners/banner-triphala.jpg",
     desktopImage: "/banners/banner-triphala.jpg",
-    mobileImage: "",
+    mobileImage: "/banners/banner-triphala-mobile.png",
     productSlug: "fibax-triphala-juice",
-    concernSlug: "digestion-gut-health",
+    concernSlug: "digestive-gut-health",
     primaryBtnText: "Shop Now",
     primaryBtnUrl: "products?concern=digestion-gut-health",
     alt: "Fibax Ayurveda Triphala Kashayam 500ml Banner"
@@ -129,7 +129,7 @@ const SlideItem = React.memo(function SlideItem({
             hasMobile ? 'object-cover' : 'max-md:object-contain md:object-cover'
           } object-center pointer-events-none transition-transform duration-700 hover:scale-[1.01]`}
           loading="eager"
-          fetchPriority="high"
+          fetchpriority="high"
           decoding="async"
         />
       </picture>

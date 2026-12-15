@@ -77,8 +77,14 @@ export function About({ onNavigate }) {
     : (Array.isArray(activeBanner?.trustPoints) && activeBanner.trustPoints.length > 0
       ? activeBanner.trustPoints
       : DEFAULT_TRUST_POINTS);
-  const desktopImage = activeBanner?.desktopImage || '';
-  const mobileImage = activeBanner?.mobileImage || desktopImage;
+  const rawDesktop = activeBanner?.desktopImage || '';
+  const desktopImage = !rawDesktop || /Untitled-1-1790161098413/i.test(rawDesktop)
+    ? '/why-choose-collage.png'
+    : rawDesktop;
+  const rawMobile = activeBanner?.mobileImage || '';
+  const mobileImage = !rawMobile || /Untitled-1-1790161098413/i.test(rawMobile)
+    ? desktopImage
+    : rawMobile;
 
   return (
     <div className="w-full bg-white">
@@ -149,6 +155,11 @@ export function About({ onNavigate }) {
                     <img
                       src={desktopImage || mobileImage}
                       alt="Fibax Ayurveda Herbal Formulations"
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith('/why-choose-collage.png')) {
+                          e.currentTarget.src = '/why-choose-collage.png';
+                        }
+                      }}
                       className="w-full h-auto max-h-[380px] object-contain rounded-2xl"
                     />
                   </picture>

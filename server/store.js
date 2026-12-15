@@ -29,7 +29,7 @@ function normalizeDriver(raw) {
 const DRIVER = normalizeDriver(process.env.STORAGE_DRIVER);
 
 const ARRAY_NAMES = ['products', 'orders', 'users', 'enquiries', 'coupons', 'franchise_leads'];
-const SINGLETON_NAMES = ['admin_auth', 'shipping_config', 'legal_pages', 'callback_form', 'franchise_page_cms', 'customer_stories'];
+const SINGLETON_NAMES = ['admin_auth', 'shipping_config', 'legal_pages', 'callback_form', 'franchise_page_cms', 'customer_stories', 'aplus_content'];
 
 const dataDir = DATA_DIR;
 const FILE_FOR = {
@@ -44,7 +44,8 @@ const FILE_FOR = {
   legal_pages: join(dataDir, 'legal_pages.json'),
   callback_form: join(dataDir, 'callback_form.json'),
   franchise_page_cms: join(dataDir, 'franchise_page_cms.json'),
-  customer_stories: join(dataDir, 'customer_stories.json')
+  customer_stories: join(dataDir, 'customer_stories.json'),
+  aplus_content: join(dataDir, 'aplus_content.json')
 };
 
 // In-memory cache. Arrays default to []; singletons default to null.
@@ -60,7 +61,8 @@ const cache = {
   legal_pages: null,
   callback_form: null,
   franchise_page_cms: null,
-  customer_stories: null
+  customer_stories: null,
+  aplus_content: null
 };
 
 let db = null; // lazily imported mysql module when driver === 'mysql'

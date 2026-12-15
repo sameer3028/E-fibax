@@ -16,8 +16,11 @@ async function runVerification() {
   const app = express();
   app.use(express.json());
   
-  // Mock API endpoints needed by storefront
-  app.get('/api/website/home-banners/active', (req, res) => res.json([]));
+  // Mock API endpoints needed by storefront (serving actual CMS callback config)
+  const cmsCallbackPath = path.resolve(__dirname, '../data/callback_form.json');
+  const cmsCallbackConfig = JSON.parse(fs.readFileSync(cmsCallbackPath, 'utf8'));
+  app.get('/api/website/home-banners/active', (req, res) => res.json({ success: true, data: [] }));
+  app.get('/api/website/callback-form', (req, res) => res.json({ success: true, enabled: true, status: 'active', data: cmsCallbackConfig }));
   app.get('/api/products', (req, res) => res.json({ success: true, count: 0, data: [] }));
   app.get('/api/shipping/config', (req, res) => res.json({ freeShippingThreshold: 500, standardShippingRate: 50 }));
   app.get('/api/payment/config', (req, res) => res.json({ keyId: 'rzp_test_123', currency: 'INR' }));
@@ -28,6 +31,7 @@ async function runVerification() {
     console.log('   [API] Received Callback Enquiry:', JSON.stringify(lastEnquiry));
     res.json({ success: true, message: 'Enquiry received successfully' });
   });
+  app.all('/api/*', (req, res) => res.json({ success: true, data: [] }));
 
   const distDir = path.resolve(__dirname, '../../client/dist');
   app.use(express.static(distDir));
@@ -63,7 +67,9 @@ async function runVerification() {
     console.log(`--- Testing Viewport: ${vp.name} (${vp.width}x${vp.height}) ---`);
     const page = await browser.newPage();
     await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 2 });
-    await page.goto(baseUrl, { waitUntil: 'networkidle0' });
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !document.querySelector('div[class*="z-[9999]"]'), { timeout: 10000 }).catch(() => {});
+    await new Promise(r => setTimeout(r, 400));
 
     // Verify page has no horizontal overflow
     const pageMetrics = await page.evaluate(() => {
@@ -77,10 +83,10 @@ async function runVerification() {
 
     console.log(`   Page Horizontal Scroll: ${pageMetrics.hasHorizontalScroll ? '⚠️ DETECTED' : '✅ NONE'} (Client: ${pageMetrics.clientWidth}px, Scroll: ${pageMetrics.scrollWidth}px)`);
 
-    // Trigger Callback Modal: find button with "Request Doctor Call Back" or footer "Request Call Back"
+    // Trigger Callback Modal: find button with "Request Call Back"
     const clicked = await page.evaluate(() => {
       const buttons = Array.from(document.querySelectorAll('button'));
-      const trigger = buttons.find(b => b.innerText.includes('Request Doctor Call Back') || b.innerText.includes('Request Call Back'));
+      const trigger = buttons.find(b => /Request.*Call Back/i.test(b.innerText || ''));
       if (trigger) {
         trigger.click();
         return true;
@@ -89,19 +95,17 @@ async function runVerification() {
     });
 
     if (!clicked) {
-      console.error('   ❌ Could not find callback trigger button');
-      await page.close();
-      continue;
+      throw new Error('Could not find callback trigger button on Contact page');
     }
 
     // Wait for modal dialog to appear
-    await page.waitForSelector('[role="dialog"]', { visible: true, timeout: 3000 });
+    await page.waitForSelector('[role="dialog"]', { visible: true, timeout: 4000 });
+    await new Promise(r => setTimeout(r, 300));
 
-    // Inspect Modal Dimensions & Assertions
+    // Inspect Modal Dimensions & Assertions using current CMS-driven modal card structure
     const modalMetrics = await page.evaluate(() => {
       const dialog = document.querySelector('[role="dialog"]');
-      const card = dialog.querySelector('.bg-white.rounded-2xl, .bg-white.rounded-3xl');
-      const header = card ? card.querySelector('.bg-gradient-to-r') : null;
+      const card = dialog ? dialog.firstElementChild : null;
       const title = card ? card.querySelector('#callback-modal-title') : null;
       const textarea = card ? card.querySelector('textarea') : null;
       const submitBtn = card ? card.querySelector('button[type="submit"]') : null;
@@ -158,20 +162,43 @@ async function runVerification() {
     await page.screenshot({ path: shotPath, fullPage: false });
     console.log(`   📸 Screenshot saved:     ${shotPath}\n`);
 
-    // On 375px viewport, perform end-to-end form submission test
+    // On 375px viewport, perform end-to-end form submission test using CMS-driven controls
     if (vp.width === 375) {
       console.log('   --- Testing End-to-End Callback Submission at 375px ---');
-      await page.type('[role="dialog"] input[placeholder="e.g. Ramesh Kumar"]', 'Ramesh Kumar');
-      await page.type('[role="dialog"] input[placeholder="9876543210"]', '9876543210');
-      await page.type('[role="dialog"] input[placeholder="e.g. Lucknow, Uttar Pradesh"]', 'Lucknow, Uttar Pradesh');
-      await page.type('[role="dialog"] textarea', 'Facing knee pain for 3 months, looking for Ayurvedic oil');
-      
+      const modalComplianceErr = await page.evaluate(() => {
+        const text = document.querySelector('[role="dialog"]')?.innerText || '';
+        if (/Doctor Call Back|Vaidya|Patient|Diabetes|health records|medical guidelines/i.test(text)) {
+          return 'Found un-sanitized medical/doctor wording: ' + text;
+        }
+        return null;
+      });
+      if (modalComplianceErr) throw new Error(modalComplianceErr);
+
+      const nameInput = await page.$('[role="dialog"] input[placeholder*="Ramesh"], [role="dialog"] input[type="text"]:not([name="hp_field"])');
+      if (!nameInput) throw new Error('Could not locate visible Name text input inside CallbackModal');
+      await nameInput.type('Ramesh Kumar');
+
+      const phoneInput = await page.$('[role="dialog"] input[type="tel"]');
+      if (!phoneInput) throw new Error('Could not locate Phone input inside CallbackModal');
+      await phoneInput.type('9876543210');
+
+      const cityInput = await page.$('[role="dialog"] input[placeholder*="Lucknow"]');
+      if (cityInput) await cityInput.type('Lucknow, Uttar Pradesh');
+
+      const ageInput = await page.$('[role="dialog"] input[type="number"]');
+      if (ageInput) await ageInput.type('38');
+
+      await page.type('[role="dialog"] textarea', 'General product inquiry for pack details and delivery timeline.');
+
       const submitBtn = await page.$('[role="dialog"] button[type="submit"]');
       await submitBtn.click();
 
       await page.waitForFunction(() => {
         return document.querySelector('[role="dialog"]') && document.querySelector('[role="dialog"]').innerText.includes('Callback Request Received!');
       }, { timeout: 4000 });
+      if (!lastEnquiry || lastEnquiry.phone !== '9876543210') {
+        throw new Error('Backend /api/enquiry did not receive submitted payload');
+      }
 
       console.log('   ✅ Submission Success screen verified in modal!');
       const successShotPath = path.join(EVIDENCE_DIR, 'callback_modal_success_375px.png');
@@ -197,7 +224,9 @@ async function runVerification() {
   console.log('--- Verifying Desktop Contact Page (1280px) Layout Integrity ---');
   const desktopPage = await browser.newPage();
   await desktopPage.setViewport({ width: 1280, height: 900 });
-  await desktopPage.goto(baseUrl, { waitUntil: 'networkidle0' });
+  await desktopPage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await desktopPage.waitForFunction(() => !document.querySelector('div[class*="z-[9999]"]'), { timeout: 10000 }).catch(() => {});
+  await new Promise(r => setTimeout(r, 400));
   const desktopShot = path.join(EVIDENCE_DIR, 'contact_page_desktop_1280px.png');
   await desktopPage.screenshot({ path: desktopShot, fullPage: true });
   console.log(`📸 Desktop full page screenshot saved: ${desktopShot}\n`);
@@ -212,6 +241,9 @@ async function runVerification() {
   console.table(results);
   const allPassed = results.every(r => r.pageNoScroll && r.cardFits && r.textareaClean && r.submitFits && r.prefixAligned && r.selectsFit);
   console.log(`\n🎉 ALL RESPONSIVENESS AND INTEGRITY TESTS PASSED: ${allPassed ? '✅ 100% PASSED' : '❌ FAILED'}\n`);
+  if (!allPassed) {
+    process.exit(1);
+  }
 }
 
 runVerification().catch(err => {

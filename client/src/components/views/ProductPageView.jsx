@@ -30,15 +30,18 @@ import {
 import { apiRequest } from '../../utils/api';
 import CustomerReviewsSection from '../reviews/CustomerReviewsSection';
 import { useProductRating } from '../../hooks/useProductRating';
+import { sanitizeProductForPdpDisplay, getNeutralConcernLabel } from '../../utils/pdpDisplaySanitizer';
+import { APlusContentRenderer } from '../aplus/APlusContentRenderer';
 
 export function ProductPageView({
-  product,
+  product: rawProduct,
   allProducts = [],
   onBack,
   onSelectProduct,
   onCheckout,
   onSelectConcern
 }) {
+  const product = sanitizeProductForPdpDisplay(rawProduct);
   const { addToCart, openCart } = useCart();
   const [selectedPackIndex, setSelectedPackIndex] = useState(0);
   const [pincode, setPincode] = useState('');
@@ -55,6 +58,8 @@ export function ProductPageView({
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const reviewSummary = useProductRating(product);
+  const [aplusData, setAplusData] = useState(null);
+  const [aplusLoadedForId, setAplusLoadedForId] = useState(null);
 
   // Scroll to top when product changes
   useEffect(() => {
@@ -63,6 +68,30 @@ export function ProductPageView({
     setSelectedImageIndex(0);
     setQuantity(1);
   }, [product?.id]);
+
+  // Fetch published A+ Content modules for the active product
+  useEffect(() => {
+    const pid = rawProduct?.id ? String(rawProduct.id) : '';
+    if (!pid) return;
+    let cancelled = false;
+    setAplusData(null);
+
+    apiRequest(`/api/aplus/product/${encodeURIComponent(pid)}`)
+      .then((res) => {
+        if (cancelled) return;
+        setAplusData(res?.success && res?.data ? res.data : null);
+        setAplusLoadedForId(pid);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAplusData(null);
+        setAplusLoadedForId(pid);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rawProduct?.id]);
 
   if (!product) return null;
 
@@ -184,21 +213,50 @@ export function ProductPageView({
     .filter(p => p.id !== product.id && p.concernId === product.concernId)
     .slice(0, 4);
 
+  const activePid = product?.id ? String(product.id) : '';
+  const isAplusLoading = Boolean(activePid && aplusLoadedForId !== activePid);
+  const hasPublishedAplus = Boolean(
+    !isAplusLoading &&
+    aplusData &&
+    aplusData.enabled === true &&
+    aplusData.status === 'published' &&
+    Array.isArray(aplusData.modules) &&
+    aplusData.modules.length > 0
+  );
+  const hideLegacyForAplus = hasPublishedAplus || isAplusLoading;
+  const hasExplicitInfoModule = hasPublishedAplus && aplusData.modules.some((m) => m.type === 'product_information' && m.enabled !== false && m.status !== 'draft');
+  const safetyFallbackInfoModule = hasPublishedAplus && !hasExplicitInfoModule ? [{
+    id: 'fallback_important_info',
+    type: 'product_information',
+    order: 999,
+    enabled: true,
+    status: 'published',
+    badge: 'Important Information',
+    heading: 'Important Information',
+    subheading: 'Factual formulation and label directions',
+    description: 'Refer to the printed product carton and label before use.',
+    infoRows: [
+      { label: 'Pack Format', value: [product.dosageForm, product.volumeWeight].filter(Boolean).join(' • ') || 'Sealed Retail Pack' },
+      { label: 'Key Ingredients', value: product.ingredients || 'See product packaging for full composition.' },
+      { label: 'Directions for Use', value: product.dosage || 'Follow the directions printed on the product packaging.' }
+    ]
+  }] : [];
+
   // Active PDP Section Detectors (product-specific, zero cross-product leakage)
-  const hasIntro = Boolean(
+  const hasIntro = !hideLegacyForAplus && Boolean(
     product?.productIntroduction &&
     product.productIntroduction.enabled !== false &&
     (product.productIntroduction.heading || product.productIntroduction.description || (Array.isArray(product.productIntroduction.features) && product.productIntroduction.features.length > 0))
   );
 
-  const hasBotanical = Boolean(
+  const hasBotanical = !hideLegacyForAplus && Boolean(
     product?.botanicalIngredients &&
     product.botanicalIngredients.enabled !== false &&
     Array.isArray(product.botanicalIngredients.herbs) &&
     product.botanicalIngredients.herbs.length > 0
   );
 
-  const hasUsage = Boolean(
+  const hasUsage = !hideLegacyForAplus && Boolean(
     product?.usageInstructions &&
     product.usageInstructions.enabled !== false &&
     (
@@ -207,7 +265,7 @@ export function ProductPageView({
     )
   );
 
-  const hasComparison = Boolean(
+  const hasComparison = !hideLegacyForAplus && Boolean(
     product?.comparisonTable &&
     product.comparisonTable.enabled !== false &&
     Array.isArray(product.comparisonTable.rows) &&
@@ -239,7 +297,7 @@ export function ProductPageView({
               onClick={() => onSelectConcern && onSelectConcern(product.concernId)}
               className="hover:text-forest transition-colors truncate hidden sm:inline"
             >
-              {product.concernId ? product.concernId.replace(/-/g, ' ').toUpperCase() : 'AYURVEDIC CARE'}
+              {product.concernId ? getNeutralConcernLabel(product.concernId) : 'HERBAL WELLNESS'}
             </button>
             <span className="hidden sm:inline">/</span>
             <span className="font-semibold text-charcoal truncate">{product.title}</span>
@@ -310,7 +368,7 @@ export function ProductPageView({
                 <div className="absolute top-3 right-3 z-10">
                   <span className="bg-white/90 backdrop-blur-xs border border-sand-border text-forest text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-2xs">
                     <ShieldCheck className="h-3.5 w-3.5 text-forest" />
-                    <span>100% AYURVEDIC</span>
+                    <span>HERBAL FORMULATION</span>
                   </span>
                 </div>
 
@@ -326,18 +384,18 @@ export function ProductPageView({
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-sand/50 border border-sand-border text-center">
                 <Leaf className="h-5 w-5 text-forest mx-auto mb-1" />
-                <div className="text-[11px] font-bold text-forest-deep">Pure Botanical</div>
-                <div className="text-[9px] text-charcoal-muted">Raw Whole Herbs</div>
+                <div className="text-[11px] font-bold text-forest-deep">Botanical Herbs</div>
+                <div className="text-[9px] text-charcoal-muted">Traditional Formula</div>
               </div>
               <div className="p-3 rounded-xl bg-sand/50 border border-sand-border text-center">
                 <Award className="h-5 w-5 text-gold mx-auto mb-1" />
-                <div className="text-[11px] font-bold text-forest-deep">AYUSH Approved</div>
-                <div className="text-[9px] text-charcoal-muted">Govt. Certified</div>
+                <div className="text-[11px] font-bold text-forest-deep">Sealed Pack</div>
+                <div className="text-[9px] text-charcoal-muted">Batch Traceable</div>
               </div>
               <div className="p-3 rounded-xl bg-sand/50 border border-sand-border text-center">
                 <RotateCcw className="h-5 w-5 text-brand mx-auto mb-1" />
-                <div className="text-[11px] font-bold text-forest-deep">Zero Chemicals</div>
-                <div className="text-[9px] text-charcoal-muted">No Added Sugar</div>
+                <div className="text-[11px] font-bold text-forest-deep">Pan-India Dispatch</div>
+                <div className="text-[9px] text-charcoal-muted">COD &amp; Online Pay</div>
               </div>
             </div>
           </div>
@@ -348,7 +406,7 @@ export function ProductPageView({
               {/* Category & Format Pill */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-forest uppercase tracking-wider bg-forest/10 px-2.5 py-0.5 rounded-full">
-                  {product.dosageForm} • {product.volumeWeight}
+                  {[product.dosageForm, product.volumeWeight].filter(Boolean).join(' • ')}
                 </span>
                 {isOutOfStock && (
                   <span className="text-xs font-extrabold text-white bg-charcoal px-3 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
@@ -364,6 +422,11 @@ export function ProductPageView({
               <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-forest-deep leading-tight">
                 {product.title}
               </h1>
+              {product.ingredients && !/standardized herbal extracts,\s*purified botanical decoctions/i.test(product.ingredients) && (
+                <p className="text-xs text-charcoal-muted leading-relaxed bg-sand/40 border border-sand-border/70 rounded-xl px-3 py-2">
+                  <span className="font-bold text-forest-deep">Key Ingredients:</span> {product.ingredients}
+                </p>
+              )}
 
               {/* Star Ratings & Verified Badge */}
               <div className="flex items-center gap-3 pt-1">
@@ -421,7 +484,7 @@ export function ProductPageView({
               {isTcEnabled && (
                 <div className="space-y-2.5 pt-1">
                   <div className="flex items-center justify-between text-xs font-bold text-forest flex-wrap gap-1">
-                    <span className="uppercase tracking-wider">{tcConfig.heading || 'SELECT TREATMENT COURSE / VALUE PACK:'}</span>
+                    <span className="uppercase tracking-wider">{tcConfig.heading || 'SELECT PACK OPTION:'}</span>
                     {tcConfig.recommendationText && tcConfig.recommendationText.trim() !== '' && (
                       <span className="text-brand font-semibold">{tcConfig.recommendationText.trim()}</span>
                     )}
@@ -603,18 +666,25 @@ export function ProductPageView({
           </div>
         </div>
 
-        {/* 3. A+ CONTENT SECTION (Product-Specific Rich Modules, Zero Cross-Product Leakage) */}
+        {/* 3. A+ CONTENT SECTION (Published Amazon-Style CMS Modules or Safe Fallback Layout) */}
         <div className="space-y-12">
-          {/* A+ Section 1: The Ayurvedic Formulation Story */}
+          {hasPublishedAplus && (
+            <APlusContentRenderer
+              modules={[...aplusData.modules, ...safetyFallbackInfoModule]}
+              product={product}
+            />
+          )}
+
+          {/* A+ Section 1: The Ayurvedic Formulation Story (Fallback when no published A+ modules) */}
           {hasIntro && (
           <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-10 border border-sand-border shadow-card overflow-hidden">
             <div className="max-w-3xl mx-auto text-center space-y-4">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-forest/10 text-forest text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="h-3.5 w-3.5 text-gold" />
-                <span>{product.productIntroduction?.badge || 'Authentic Ayurvedic Formulation'}</span>
+                <span>{product.productIntroduction?.badge || 'Botanical Formulation'}</span>
               </span>
               <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-forest-deep leading-tight">
-                {product.productIntroduction?.heading || `Restorative Power of ${product.title}`}
+                {product.productIntroduction?.heading || `About ${product.title}`}
               </h2>
               {product.productIntroduction?.description ? (
                 <p className="text-sm text-charcoal leading-relaxed whitespace-pre-line">
@@ -691,9 +761,9 @@ export function ProductPageView({
             <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 max-w-3xl mx-auto text-center space-y-3 mb-12">
-              <span className="text-xs font-bold text-gold uppercase tracking-wider">{product.usageInstructions?.badge || 'Daily Protocol'}</span>
+              <span className="text-xs font-bold text-gold uppercase tracking-wider">{product.usageInstructions?.badge || 'Usage Information'}</span>
               <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-white">
-                {product.usageInstructions?.heading || 'How to Use for Best Results'}
+                {product.usageInstructions?.heading || 'Directions & Storage'}
               </h2>
               {product.usageInstructions?.description ? (
                 <p className="text-xs text-emerald-200/90 leading-relaxed">
@@ -744,7 +814,7 @@ export function ProductPageView({
           <div className="bg-white rounded-3xl p-4 sm:p-8 lg:p-10 border border-sand-border shadow-card overflow-hidden w-full">
             <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
               <span className="text-xs font-bold text-forest uppercase tracking-wider">
-                {product.comparisonTable?.badge || 'Clinical Comparison'}
+                {product.comparisonTable?.badge || 'Product Overview'}
               </span>
               <h2 className="font-heading text-xl sm:text-3xl font-extrabold text-forest-deep">
                 {product.comparisonTable?.heading || 'Why Fibax Pharma Stands Out'}
@@ -841,10 +911,10 @@ export function ProductPageView({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-heading text-xl sm:text-2xl font-bold text-forest-deep">
-                    Complementary Ayurvedic Remedies
+                    Complementary Herbal Products
                   </h3>
                   <p className="text-xs text-charcoal-muted">
-                    Frequently prescribed together for synergistic health outcomes.
+                    Frequently explored together for daily wellness routines.
                   </p>
                 </div>
               </div>
@@ -853,7 +923,7 @@ export function ProductPageView({
                 {relatedProducts.map((relProduct) => (
                   <ProductCard
                     key={relProduct.id}
-                    product={relProduct}
+                    product={sanitizeProductForPdpDisplay(relProduct)}
                     onSelectProduct={onSelectProduct}
                   />
                 ))}

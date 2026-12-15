@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { ChevronDown, Menu, X, Sparkles, PhoneCall, ShieldCheck, Globe, Building2, Package, ArrowRight, User, Truck, Headphones } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { CONCERNS } from '../data/concerns';
-import { getSanitizedCategoryDisplay, getSanitizedConcernName } from '../utils/homepageDisplaySanitizer';
 import { getProductsFormatLabel, getProductsConcernLabel } from '../utils/catalogFilterLabels';
 
 export function Navbar({
@@ -95,7 +94,7 @@ export function Navbar({
                                 }}
                                 className="w-full flex items-center justify-between p-2 rounded-xl text-left hover:bg-brand-soft text-xs font-semibold text-charcoal hover:text-brand transition-colors"
                               >
-                                <span>{activePage === 'products' ? getProductsFormatLabel(cat) : (activePage === 'home' || activePage === 'about') ? getSanitizedCategoryDisplay(cat).name : cat.name}</span>
+                                <span>{getProductsFormatLabel(cat)}</span>
                                 <span className="text-[10px] text-charcoal-subtle bg-sand px-1.5 py-0.5 rounded">
                                   Herbal
                                 </span>
@@ -124,11 +123,11 @@ export function Navbar({
                                 {con.image && (
                                   <img
                                     src={con.image}
-                                    alt={activePage === 'products' ? getProductsConcernLabel(con) : (activePage === 'home' || activePage === 'about') ? getSanitizedConcernName(con) : con.name}
+                                    alt={getProductsConcernLabel(con)}
                                     className="w-5 h-5 object-contain rounded"
                                   />
                                 )}
-                                <span className="truncate">{activePage === 'products' ? getProductsConcernLabel(con) : (activePage === 'home' || activePage === 'about') ? getSanitizedConcernName(con) : con.name}</span>
+                                <span className="truncate">{getProductsConcernLabel(con)}</span>
                               </button>
                             ))}
                           </div>

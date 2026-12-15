@@ -427,7 +427,7 @@ export function CheckoutModal({ isOpen, onClose, onOpenTrackOrder }) {
                 </h3>
                 <p className="text-[11px] text-charcoal-muted flex items-center gap-1.5 mt-0.5">
                   <ShieldCheck className="h-3.5 w-3.5 text-forest" />
-                  <span>Delhivery Express • 100% Ayurvedic & GMP Certified</span>
+                  <span>Delhivery Express • Sealed Dispatch</span>
                 </p>
               </div>
             </div>

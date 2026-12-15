@@ -14,7 +14,7 @@ const { Pool } = pg;
 let pool = null;
 
 export const ARRAY_COLLECTIONS = ['products', 'orders', 'users', 'enquiries', 'franchise_leads'];
-export const SINGLETON_COLLECTIONS = ['admin_auth', 'shipping_config', 'franchise_page_cms'];
+export const SINGLETON_COLLECTIONS = ['admin_auth', 'shipping_config', 'franchise_page_cms', 'aplus_content'];
 
 const KEY_FIELD = {
   products: 'id',

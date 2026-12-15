@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { BLOG_POSTS } from '../data/blogs';
 import { apiRequest } from '../utils/api';
+import { sanitizeBlogPostForDisplay, getSanitizedBlogCategory, NEUTRAL_BLOG_AUTHOR } from '../utils/blogDisplaySanitizer';
 import {
   Calendar,
   Clock,
@@ -22,7 +23,7 @@ import {
 
 export function BlogDetail({ post, onNavigate }) {
   const [copied, setCopied] = useState(false);
-  const [currentPost, setCurrentPost] = useState(post || BLOG_POSTS[0]);
+  const [currentPost, setCurrentPost] = useState(() => sanitizeBlogPostForDisplay(post || BLOG_POSTS[0]));
   const [relatedPosts, setRelatedPosts] = useState([]);
   const [prevPost, setPrevPost] = useState(null);
   const [nextPost, setNextPost] = useState(null);
@@ -49,10 +50,10 @@ export function BlogDetail({ post, onNavigate }) {
       try {
         const res = await apiRequest(`/api/blogs/${encodeURIComponent(target)}`);
         if (isMounted && res.success && res.data) {
-          setCurrentPost(res.data);
-          if (res.relatedPosts) setRelatedPosts(res.relatedPosts);
-          if (res.prevPost) setPrevPost(res.prevPost);
-          if (res.nextPost) setNextPost(res.nextPost);
+          setCurrentPost(sanitizeBlogPostForDisplay(res.data));
+          if (res.relatedPosts) setRelatedPosts(res.relatedPosts.map(sanitizeBlogPostForDisplay));
+          if (res.prevPost) setPrevPost(sanitizeBlogPostForDisplay(res.prevPost));
+          if (res.nextPost) setNextPost(sanitizeBlogPostForDisplay(res.nextPost));
         }
       } catch (err) {
         console.warn('Using local fallback for blog detail:', err);
@@ -111,9 +112,8 @@ export function BlogDetail({ post, onNavigate }) {
       datePublished: currentPost.publishedAt || currentPost.createdAt || new Date().toISOString(),
       dateModified: currentPost.updatedAt || currentPost.publishedAt || new Date().toISOString(),
       author: {
-        '@type': 'Person',
-        name: currentPost.author?.name || 'Dr. Sameer Patel, BAMS',
-        jobTitle: currentPost.author?.role || 'Chief Ayurvedic Consultant'
+        '@type': 'Organization',
+        name: NEUTRAL_BLOG_AUTHOR.name
       },
       publisher: {
         '@type': 'Organization',
@@ -139,9 +139,13 @@ export function BlogDetail({ post, onNavigate }) {
 
   // Fallback related posts from local cache if API returned empty
   const displayRelated = useMemo(() => {
-    if (relatedPosts && relatedPosts.length > 0) return relatedPosts;
-    const sameCategory = BLOG_POSTS.filter(p => p.id !== currentPost?.id && p.category === currentPost?.category).slice(0, 3);
-    return sameCategory.length > 0 ? sameCategory : BLOG_POSTS.filter(p => p.id !== currentPost?.id).slice(0, 3);
+    const rawList = (relatedPosts && relatedPosts.length > 0)
+      ? relatedPosts
+      : (() => {
+          const sameCategory = BLOG_POSTS.filter(p => p.id !== currentPost?.id && getSanitizedBlogCategory(p.category) === currentPost?.category).slice(0, 3);
+          return sameCategory.length > 0 ? sameCategory : BLOG_POSTS.filter(p => p.id !== currentPost?.id).slice(0, 3);
+        })();
+    return rawList.map(sanitizeBlogPostForDisplay);
   }, [relatedPosts, currentPost]);
 
   // Social sharing handlers
@@ -290,23 +294,15 @@ export function BlogDetail({ post, onNavigate }) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-sand-border gap-4">
               {/* Author Byline */}
               <div className="flex items-center gap-3">
-                {currentPost.author?.avatar ? (
-                  <img
-                    src={currentPost.author.avatar}
-                    alt={currentPost.author.name}
-                    className="w-12 h-12 rounded-full object-cover border-2 border-forest/20 shadow-xs"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-forest/10 text-forest flex items-center justify-center font-bold text-base">
-                    {(currentPost.author?.name || 'Dr')[0]}
-                  </div>
-                )}
+                <div className="w-12 h-12 rounded-full bg-forest/10 text-forest flex items-center justify-center font-bold text-base">
+                  F
+                </div>
                 <div>
                   <h4 className="font-heading font-bold text-sm sm:text-base text-forest-deep">
-                    {currentPost.author?.name || 'Dr. Sameer Patel, BAMS'}
+                    {currentPost.author?.name || NEUTRAL_BLOG_AUTHOR.name}
                   </h4>
                   <p className="text-[11px] text-charcoal-muted">
-                    {currentPost.author?.role || 'Chief Ayurvedic Consultant'}
+                    {currentPost.author?.role || NEUTRAL_BLOG_AUTHOR.role}
                   </p>
                 </div>
               </div>
@@ -328,7 +324,7 @@ export function BlogDetail({ post, onNavigate }) {
             <div className="flex items-center justify-between py-2 px-4 rounded-2xl bg-sand/40 border border-sand-border text-xs">
               <span className="font-bold text-forest-deep flex items-center gap-1.5">
                 <Share2 className="h-3.5 w-3.5 text-forest" />
-                <span>Share this Clinical Guide:</span>
+                <span>Share this Article:</span>
               </span>
 
               <div className="flex items-center gap-2">
@@ -363,7 +359,7 @@ export function BlogDetail({ post, onNavigate }) {
             {currentPost.excerpt && (
               <div className="p-5 rounded-2xl bg-forest/5 border-l-4 border-forest text-sm sm:text-base text-forest-deep leading-relaxed font-medium">
                 <span className="block text-xs font-bold uppercase tracking-widest text-forest mb-1">
-                  Clinical Overview &amp; Vaidya Summary
+                  Article Overview
                 </span>
                 {currentPost.excerpt}
               </div>
@@ -375,17 +371,21 @@ export function BlogDetail({ post, onNavigate }) {
               dangerouslySetInnerHTML={{ __html: formattedHtml }}
             />
 
-            {/* Consultation CTA Banner */}
+            <p className="text-[11px] text-charcoal-muted italic bg-sand/40 border border-sand-border rounded-xl p-3">
+              Educational Note: This article is for general Ayurvedic and botanical informational purposes only and is not medical advice, diagnosis, or treatment. Please consult a qualified healthcare professional before making dietary or health changes.
+            </p>
+
+            {/* Support CTA Banner */}
             <div className="mt-10 p-6 rounded-2xl bg-gradient-to-r from-forest-deep to-forest text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-botanical">
               <div className="space-y-1 text-center sm:text-left">
                 <span className="text-[11px] font-bold text-amber-300 uppercase tracking-widest">
-                  Need Personalized Ayurvedic Care?
+                  Need Product Details or Order Help?
                 </span>
                 <h3 className="font-heading font-extrabold text-lg sm:text-xl text-white">
-                  Consult With Certified Fibax Vaidyas
+                  Connect With Customer Product Support
                 </h3>
                 <p className="text-xs text-sand-warm/80 max-w-md">
-                  Get custom dosha assessments, dietary protocols, and recommended herbal formulations.
+                  Reach out for general product inquiries, ingredient lists, pack options, or order tracking assistance.
                 </p>
               </div>
 
@@ -393,7 +393,7 @@ export function BlogDetail({ post, onNavigate }) {
                 onClick={() => onNavigate && onNavigate('contact')}
                 className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-orange-glow transition-all flex-shrink-0 whitespace-nowrap cursor-pointer"
               >
-                Schedule Free Consultation
+                Contact Customer Support
               </button>
             </div>
 

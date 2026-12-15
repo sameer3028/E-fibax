@@ -24,6 +24,7 @@ import blogRoutes, { getBlogs } from './routes/blogRoutes.js';
 import legalRoutes from './routes/legalRoutes.js';
 import franchiseRoutes from './routes/franchiseRoutes.js';
 import { customerStoriesRouter } from './routes/customerStoriesRoutes.js';
+import aplusRoutes from './routes/aplusRoutes.js';
 
 // Middleware
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
@@ -114,6 +115,7 @@ app.use('/api', blogRoutes); // Includes /api/blogs, /api/admin/blogs, categorie
 app.use('/api', legalRoutes); // Includes /api/legal/:slug, /api/admin/legal/:slug
 app.use('/api', franchiseRoutes); // Includes /api/franchise/content, /api/franchise/enquiry, /api/admin/franchise/*
 app.use('/api', customerStoriesRouter); // Includes /api/website/customer-stories, /api/admin/website/customer-stories
+app.use('/api', aplusRoutes); // Includes /api/aplus/product/:productId and /api/admin/aplus/*
 
 // ==========================================
 // SEO & SEARCH ENGINE CRAWLER ROUTES

@@ -33,7 +33,8 @@ const REQUIRED_FILES = [
   'callback_form.json',
   'franchise_leads.json',
   'franchise_page_cms.json',
-  'customer_stories.json'
+  'customer_stories.json',
+  'aplus_content.json'
 ];
 
 /**

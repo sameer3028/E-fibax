@@ -92,7 +92,7 @@ export function BrandLoader({ minDisplayTime = 1100, onComplete }) {
               </h3>
               <p className="text-xs font-semibold text-charcoal-muted uppercase tracking-widest flex items-center justify-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-amber-500 fill-amber-400" />
-                <span>Pure Ayurveda • WHO-GMP Certified</span>
+                <span>Herbal &amp; Ayurvedic Formulations</span>
               </p>
             </motion.div>
 

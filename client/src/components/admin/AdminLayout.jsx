@@ -11,6 +11,7 @@ import { WebsiteContentManager } from './WebsiteContentManager';
 import { ReviewManager } from './ReviewManager';
 import { FranchiseLeadsManager } from './FranchiseLeadsManager';
 import { PcdFranchiseManager } from './PcdFranchiseManager';
+import { APlusContentManager } from './APlusContentManager';
 import { AdminLogin } from './AdminLogin';
 import { ChangeCredentialsModal } from './ChangeCredentialsModal';
 import {
@@ -30,7 +31,8 @@ import {
   Globe,
   Star,
   Briefcase,
-  Award
+  Award,
+  LayoutTemplate
 } from 'lucide-react';
 
 export function AdminLayout({ onExitAdmin }) {
@@ -48,6 +50,14 @@ export function AdminLayout({ onExitAdmin }) {
   }); // products, offers, inventory, orders, reviews, users, website-content
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState(null);
+  const [aplusProductId, setAplusProductId] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('productId') || '';
+    } catch {
+      return '';
+    }
+  });
   const [newCallbacksCount, setNewCallbacksCount] = useState(0);
   const [newFranchiseLeadsCount, setNewFranchiseLeadsCount] = useState(0);
   const { addProduct, updateProduct, stats } = useProducts();
@@ -165,6 +175,11 @@ export function AdminLayout({ onExitAdmin }) {
   const handleEdit = (product) => {
     setProductToEdit(product);
     setIsModalOpen(true);
+  };
+
+  const handleOpenAplus = (productId) => {
+    setAplusProductId(String(productId || ''));
+    setActiveTab('aplus-content');
   };
 
   const handleSaveModal = async (formData) => {
@@ -295,6 +310,19 @@ export function AdminLayout({ onExitAdmin }) {
           </button>
 
           <button
+            onClick={() => setActiveTab('aplus-content')}
+            data-testid="admin-tab-aplus-content"
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+              activeTab === 'aplus-content'
+                ? 'bg-forest text-white shadow-xs'
+                : 'text-charcoal hover:bg-sand text-charcoal-muted'
+            }`}
+          >
+            <LayoutTemplate className="h-4 w-4 text-gold" />
+            <span>A+ Content</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('offers')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === 'offers'
@@ -410,8 +438,9 @@ export function AdminLayout({ onExitAdmin }) {
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {activeTab === 'products' && (
-          <ProductsTable onAddNew={handleAddNew} onEditProduct={handleEdit} />
+          <ProductsTable onAddNew={handleAddNew} onEditProduct={handleEdit} onOpenAplus={handleOpenAplus} />
         )}
+        {activeTab === 'aplus-content' && <APlusContentManager initialProductId={aplusProductId} />}
         {activeTab === 'offers' && <OffersManager />}
         {activeTab === 'inventory' && <InventoryTable />}
         {activeTab === 'orders' && <ShippingView />}

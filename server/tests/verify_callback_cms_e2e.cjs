@@ -80,14 +80,25 @@ async function runE2E() {
     console.log('\n--- Test Step 2: Editing Heading & Badge in Admin CMS ---');
     await page.evaluate(() => {
       const inputs = Array.from(document.querySelectorAll('input[type="text"]'));
-      const headingInput = inputs.find(i => i.placeholder.includes('Request a Doctor Call Back') || i.value.includes('Request a Doctor Call Back') || i.value.includes('Connect with a Senior Vaidya'));
+      const headingInput = inputs.find(i =>
+        i.placeholder.includes('Request a Doctor Call Back') ||
+        i.placeholder.includes('Request a Support Call Back') ||
+        i.value.includes('Request a Call Back') ||
+        i.value.includes('Request a Support Call Back') ||
+        i.value.includes('Request a Doctor Call Back')
+      );
       if (headingInput) {
-        window.setReactInput(headingInput, 'Instant Ayurvedic Doctor Call Back');
+        window.setReactInput(headingInput, 'Request a Support Call Back');
       }
 
-      const badgeInput = inputs.find(i => i.placeholder.includes('FREE AYURVEDIC') || i.value.includes('FREE AYURVEDIC') || i.value.includes('INSTANT AYURVEDIC'));
+      const badgeInput = inputs.find(i =>
+        i.placeholder.includes('FREE AYURVEDIC') ||
+        i.placeholder.includes('CUSTOMER PRODUCT SUPPORT') ||
+        i.value.includes('FREE AYURVEDIC') ||
+        i.value.includes('CUSTOMER PRODUCT SUPPORT')
+      );
       if (badgeInput) {
-        window.setReactInput(badgeInput, '100% FREE AYURVEDIC CONSULTATION');
+        window.setReactInput(badgeInput, 'CUSTOMER PRODUCT SUPPORT');
       }
     });
 
@@ -122,12 +133,15 @@ async function runE2E() {
     });
     await new Promise(r => setTimeout(r, 800));
 
-    // Verify preview reflects unsaved change "Instant Ayurvedic Doctor Call Back"
+    // Verify preview reflects unsaved change "Request a Support Call Back"
     const previewHeading = await page.evaluate(() => {
       const h2 = document.querySelector('#callback-modal-title');
       return h2 ? h2.innerText : '';
     });
     console.log('   Live Preview H2:', previewHeading);
+    if (previewHeading !== 'Request a Support Call Back') {
+      throw new Error(`Expected Live Preview H2 to be 'Request a Support Call Back', got: ${previewHeading}`);
+    }
 
     await page.screenshot({ path: path.join(EVIDENCE_DIR, 'callback_cms_live_preview_desktop.png') });
     console.log('✓ Captured screenshot: callback_cms_live_preview_desktop.png');
@@ -171,12 +185,14 @@ async function runE2E() {
 
     for (const vp of viewports) {
       await page.setViewport({ width: vp.width, height: vp.height });
-      await page.goto('http://localhost:3030/contact', { waitUntil: 'networkidle0' });
+      await page.goto('http://localhost:3030/contact', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !document.querySelector('div[class*="z-[9999]"]'), { timeout: 10000 }).catch(() => {});
+      await new Promise(r => setTimeout(r, 400));
 
-      // Trigger Doctor Callback Modal via the button on contact page
+      // Trigger Callback Modal via the button on contact page
       await page.evaluate(() => {
         const btns = Array.from(document.querySelectorAll('button'));
-        const cbBtn = btns.find(b => b.innerText.includes('Doctor Call Back') || b.innerText.includes('Request Call Back') || b.innerText.includes('Request Doctor Call Back'));
+        const cbBtn = btns.find(b => /Request.*Call Back/i.test(b.innerText || ''));
         if (cbBtn) cbBtn.click();
       });
       await new Promise(r => setTimeout(r, 600));

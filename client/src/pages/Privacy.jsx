@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../utils/api';
+import { sanitizeLegalHtmlForDisplay } from '../utils/legalDisplaySanitizer';
 import {
   ShieldCheck,
   Lock,
@@ -294,7 +295,7 @@ export function Privacy({ onNavigate }) {
             {legalData && legalData.content ? (
               <div
                 className="legal-html-prose space-y-8"
-                dangerouslySetInnerHTML={{ __html: legalData.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeLegalHtmlForDisplay(legalData.content) }}
               />
             ) : (
               <>
@@ -529,7 +530,7 @@ export function Privacy({ onNavigate }) {
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-xs text-charcoal">
                 <li><strong>Product Reviews:</strong> Star ratings, review text, customer display name, and optional uploaded photos of received products;</li>
-                <li><strong>Doctor Callback Requests:</strong> Name, phone number, and primary Ayurvedic health concern (e.g. Immunity, Joint Care, Digestion) submitted to schedule a personalized guidance call;</li>
+                <li><strong>Customer Support Callback Requests:</strong> Name, phone number, and primary product inquiry topic submitted to schedule a customer support callback;</li>
                 <li><strong>Formulation Suggestions:</strong> Classical herbs, blends, or health categories recommended by customers in the account dashboard.</li>
               </ul>
             </section>
@@ -604,7 +605,7 @@ export function Privacy({ onNavigate }) {
                 <li><strong>Order Processing & Fulfillment:</strong> Verifying order line items, packaging shipments, calculating accurate courier rates, and arranging delivery;</li>
                 <li><strong>Authentication & Security:</strong> Generating and validating SMS OTPs to prevent fraudulent or automated bot orders;</li>
                 <li><strong>Logistics Coordination:</strong> Transmitting dispatch details to Delhivery Express and updating live tracking statuses;</li>
-                <li><strong>Customer Support:</strong> Responding to inquiries, resolving delivery exceptions, processing return/refund requests, and conducting requested doctor callbacks;</li>
+                <li><strong>Customer Support:</strong> Responding to inquiries, resolving delivery exceptions, processing return/refund requests, and conducting requested customer support callbacks;</li>
                 <li><strong>Statutory Tax Compliance:</strong> Maintaining financial accounts, generating GST-compliant tax invoices, and complying with Indian commercial audits;</li>
                 <li><strong>Platform Integrity:</strong> Protecting our web server against Distributed Denial of Service (DDoS) attacks, brute-force intrusions, and payment fraud.</li>
               </ol>
@@ -625,7 +626,7 @@ export function Privacy({ onNavigate }) {
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-xs text-charcoal">
                 <li><strong>Contractual Necessity:</strong> Processing required to accept your order, process payment, and deliver physical products you contracted to purchase;</li>
-                <li><strong>Specific, Informed Consent:</strong> Provided when you enter your mobile number for OTP login, submit a contact message, or request an Ayurvedic doctor consultation;</li>
+                <li><strong>Specific, Informed Consent:</strong> Provided when you enter your mobile number for OTP login, submit a contact message, or submit a customer support callback request;</li>
                 <li><strong>Compliance with Legal Obligations:</strong> Mandatory retention of billing, tax invoice, and sales data under the Central Goods and Services Tax Act, 2017 and Consumer Protection (E-Commerce) Rules, 2020;</li>
                 <li><strong>Legitimate Uses:</strong> Prevention of fraud, security monitoring, and enforcement of our legal Terms.</li>
               </ul>

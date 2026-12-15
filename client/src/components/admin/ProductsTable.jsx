@@ -10,13 +10,14 @@ import {
   AlertTriangle, 
   XCircle,
   Sparkles,
-  Filter
+  Filter,
+  LayoutTemplate
 } from 'lucide-react';
 import { CATEGORIES } from '../../data/categories';
 import { CONCERNS } from '../../data/concerns';
 import { isProductInCategory } from '../../utils/categoryUtils';
 
-export function ProductsTable({ onAddNew, onEditProduct }) {
+export function ProductsTable({ onAddNew, onEditProduct, onOpenAplus }) {
   const { products, deleteProduct } = useProducts();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -226,6 +227,16 @@ export function ProductsTable({ onAddNew, onEditProduct }) {
                       {/* Actions */}
                       <td className="py-3 px-4 text-right">
                         <div className="inline-flex items-center gap-1">
+                          {onOpenAplus && (
+                            <button
+                              onClick={() => onOpenAplus(product.id)}
+                              className="px-2 py-1 rounded-lg text-[11px] font-bold text-forest bg-forest/10 hover:bg-forest hover:text-white transition-colors inline-flex items-center gap-1"
+                              title="Manage A+ Content"
+                            >
+                              <LayoutTemplate className="h-3.5 w-3.5" />
+                              <span>A+</span>
+                            </button>
+                          )}
                           <button
                             onClick={() => onEditProduct(product)}
                             className="p-1.5 rounded-lg text-charcoal hover:text-forest hover:bg-sand transition-colors"

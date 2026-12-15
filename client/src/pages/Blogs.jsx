@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BLOG_POSTS, BLOG_CATEGORIES } from '../data/blogs';
 import { apiRequest } from '../utils/api';
+import { getSanitizedBlogCategory, sanitizeBlogPostForDisplay } from '../utils/blogDisplaySanitizer';
 import {
   BookOpen,
   Calendar,
@@ -28,8 +29,10 @@ export function Blogs({ onNavigate }) {
   const topListRef = useRef(null);
 
   // Live blogs & categories from API (initialized with static fallback)
-  const [posts, setPosts] = useState(BLOG_POSTS);
-  const [categories, setCategories] = useState(BLOG_CATEGORIES);
+  const [posts, setPosts] = useState(() => BLOG_POSTS.map(sanitizeBlogPostForDisplay));
+  const [categories, setCategories] = useState(() => [
+    ...new Set(BLOG_CATEGORIES.map((c) => getSanitizedBlogCategory(c))),
+  ]);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -44,10 +47,10 @@ export function Blogs({ onNavigate }) {
 
         if (isMounted) {
           if (blogsRes.success && Array.isArray(blogsRes.data) && blogsRes.data.length > 0) {
-            setPosts(blogsRes.data);
+            setPosts(blogsRes.data.map(sanitizeBlogPostForDisplay));
           }
           if (catsRes.success && Array.isArray(catsRes.data) && catsRes.data.length > 0) {
-            setCategories(['All', ...catsRes.data.map(c => c.name)]);
+            setCategories(['All', ...new Set(catsRes.data.map((c) => getSanitizedBlogCategory(c.name)))]);
           }
         }
       } catch (err) {
@@ -150,7 +153,7 @@ export function Blogs({ onNavigate }) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-sand-warm/80 text-sm sm:text-base max-w-2xl mx-auto mt-3.5 leading-relaxed"
           >
-            Explore clinical formulations, seasonal Dinacharya protocols, herbal pharmacology, and doctor-approved remedies written by certified BAMS vaidyas.
+            Explore traditional Ayurvedic practices, seasonal Dinacharya routines, botanical profiles, and wellness education curated by the Fibax Editorial Team.
           </motion.p>
 
           {/* Quick Search Bar */}
@@ -165,7 +168,7 @@ export function Blogs({ onNavigate }) {
                 type="text"
                 value={searchQuery}
                 onChange={handleSearchChange}
-                placeholder="Search by health concern, herb (e.g. Ashwagandha, Liver, Acidity)..."
+                placeholder="Search by topic or botanical (e.g. Ashwagandha, Triphala, Dinacharya)..."
                 className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-charcoal text-sm placeholder-charcoal-muted/70 focus:outline-hidden focus:ring-2 focus:ring-brand shadow-lg border border-white/20"
               />
               <Search className="h-5 w-5 text-forest absolute left-4 top-1/2 -translate-y-1/2" />
@@ -329,11 +332,11 @@ export function Blogs({ onNavigate }) {
                     />
                   ) : (
                     <div className="w-6 h-6 rounded-full bg-forest/10 text-forest flex items-center justify-center font-bold text-[10px] flex-shrink-0">
-                      {(post.author?.name || 'Dr')[0]}
+                      {(post.author?.name || 'F')[0]}
                     </div>
                   )}
                   <span className="text-[11px] font-semibold text-charcoal truncate">
-                    {(post.author?.name || 'Dr. Sameer Patel').split(',')[0]}
+                    {(post.author?.name || 'Fibax Editorial Team').split(',')[0]}
                   </span>
                 </div>
 

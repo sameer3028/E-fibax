@@ -34,7 +34,7 @@ export function Contact({ onOpenCallback }) {
     email: '',
     city: '',
     state: '',
-    experience: 'Customer / Personal Health Concern',
+    experience: 'General Product Inquiry',
     message: '',
     captchaInput: '',
     hp_field: '' // Honeypot anti-bot trap
@@ -66,12 +66,12 @@ export function Contact({ onOpenCallback }) {
 
   const faqs = [
     {
-      q: 'How do I know which Ayurvedic formulation is right for my condition?',
-      a: 'You can speak directly with our certified Ayurvedic doctors and health consultants via phone, WhatsApp, or the inquiry form. We assess your constitution (Dosha/Prakriti) and current health concerns to recommend the ideal herbal remedy.'
+      q: 'How can I get product information before ordering?',
+      a: 'You can reach our Customer Product Support team via phone, WhatsApp, or the inquiry form below. We can share product ingredient details, pack options, and general product information.'
     },
     {
-      q: 'Are Fibax Ayurveda products 100% natural, vegetarian, and safe?',
-      a: 'Yes, absolutely! Every formulation is 100% vegetarian, non-GMO, and free from heavy metals, harmful preservatives, steroids, and artificial chemicals. All remedies are produced in WHO-GMP and Ministry of AYUSH licensed cleanroom facilities.'
+      q: 'Where are Fibax Ayurveda products manufactured?',
+      a: 'Fibax Ayurveda collaborates with licensed third-party manufacturing partners in India. Each product is packed in sealed containers with ingredient, batch, and expiry details printed on the label.'
     },
     {
       q: 'How long does delivery take and can I track my order?',
@@ -82,8 +82,8 @@ export function Contact({ onOpenCallback }) {
       a: 'Yes! We offer Cash on Delivery (COD) as well as secure online prepaid payment options (UPI, GPay, PhonePe, Cards, Net Banking) across all serviceable pin codes in India with free shipping on orders above ₹499.'
     },
     {
-      q: 'Can I take these herbal formulations alongside my allopathic medications?',
-      a: 'Most Ayurvedic formulations can be safely consumed with a 1 to 2 hour interval from allopathic drugs. However, we always recommend consulting your physician or our Ayurvedic team for personalized guidance.'
+      q: 'Who should consult a professional before using herbal products?',
+      a: 'Please follow the directions printed on the product label. Individuals who are pregnant, nursing, taking medication, or managing a health condition should consult a qualified healthcare professional before use.'
     }
   ];
 
@@ -235,7 +235,7 @@ export function Contact({ onOpenCallback }) {
           email: '',
           city: '',
           state: '',
-          experience: 'Customer / Personal Health Concern',
+          experience: 'General Product Inquiry',
           message: '',
           captchaInput: '',
           hp_field: ''
@@ -277,13 +277,13 @@ export function Contact({ onOpenCallback }) {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-leaf/20 text-leaf border border-leaf/30 text-xs font-bold uppercase tracking-wider mb-4">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Direct Customer Care &amp; Support</span>
+              <span>Customer Product Support &amp; Inquiries</span>
             </span>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-              Contact Us &amp; Ayurvedic Support
+              Contact Us &amp; Customer Support
             </h1>
             <p className="mt-4 text-sm sm:text-base text-sand-warm/80 leading-relaxed">
-              Have questions about our formulations, orders, or need dosage advice? Fill out the verified support form below or reach our team via official email. All inquiries receive direct attention from our care specialists.
+              Have questions about our products, orders, or general product inquiries? Fill out the support form below or reach our team via official email. All inquiries are handled by our Customer Product Support team.
             </p>
           </div>
         </div>
@@ -340,7 +340,7 @@ export function Contact({ onOpenCallback }) {
                 </div>
                 <p className="text-[11px] text-charcoal-subtle mt-1.5 flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                  <span>Guaranteed response within 24 hours</span>
+                  <span>Response within 24 business hours</span>
                 </p>
               </div>
             </div>
@@ -355,7 +355,7 @@ export function Contact({ onOpenCallback }) {
                   Office No. 316, 3rd Floor, Block B, CCC (Chandigarh City Center), VIP Road, Zirakpur 140603 (PB), INDIA
                 </p>
                 <p className="text-[11px] text-charcoal-subtle mt-1.5">
-                  WHO-GMP &amp; AYUSH Licensed Manufacturing
+                  Partnered with Licensed Manufacturing Facilities
                 </p>
               </div>
             </div>
@@ -384,10 +384,10 @@ export function Contact({ onOpenCallback }) {
                 </div>
 
                 <h2 className="text-2xl font-black text-forest-deep mb-1">
-                  Send Us a Message / Consultation Request
+                  Send Us a Customer Support Inquiry
                 </h2>
                 <p className="text-xs sm:text-sm text-charcoal-muted mb-6">
-                  Please fill out the verified form below. Our Ayurvedic consultants and customer care team will respond within 2-4 hours.
+                  Please fill out the form below. Our Customer Product Support team will respond within 2-4 business hours.
                 </p>
 
                 {/* Success Alert */}
@@ -397,7 +397,7 @@ export function Contact({ onOpenCallback }) {
                     <div>
                       <h4 className="text-xs font-bold">Thank You! Your Request Has Been Logged.</h4>
                       <p className="text-xs mt-1 text-emerald-700">
-                        Our Ayurvedic health advisors will connect with you via phone or WhatsApp shortly to assist you with your inquiry or consultation.
+                        Our Customer Product Support team will connect with you via phone or email shortly to assist you with your general product inquiry.
                       </p>
                     </div>
                   </div>
@@ -643,10 +643,10 @@ export function Contact({ onOpenCallback }) {
                         onChange={handleChange}
                         className="w-full px-4 py-2.5 bg-white border border-sand-border rounded-xl text-xs text-charcoal focus:outline-none focus:border-brand"
                       >
-                        <option value="Customer / Personal Health Concern">Customer / Personal Health Concern</option>
-                        <option value="Product Inquiry & Dosage Advice">Product Inquiry &amp; Dosage Advice</option>
+                        <option value="General Product Inquiry">General Product Inquiry</option>
+                        <option value="Product Information & Pack Inquiry">Product Information &amp; Pack Inquiry</option>
                         <option value="Order Tracking & Delivery Support">Order Tracking &amp; Delivery Support</option>
-                        <option value="Ayurvedic Doctor / Clinic Consultation">Ayurvedic Doctor / Clinic Consultation</option>
+                        <option value="Wholesale / Bulk Order Inquiry">Wholesale / Bulk Order Inquiry</option>
                         <option value="Bulk / Family Wellness Pack">Bulk / Family Wellness Pack</option>
                         <option value="General Feedback / Other">General Feedback / Other</option>
                       </select>
@@ -657,7 +657,7 @@ export function Contact({ onOpenCallback }) {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-bold text-charcoal">
-                        Specific Health Concern, Order Query or Message
+                        General Product Inquiry, Order Query or Message
                       </label>
                       <span className={`text-[10px] ${
                         formData.message.length > 450 ? 'text-amber-600 font-bold' : 'text-charcoal-subtle'
@@ -672,7 +672,7 @@ export function Contact({ onOpenCallback }) {
                       value={formData.message}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      placeholder="e.g. Inquiring about Axe-Ortho oil dosage for joint pain, or asking about delivery timeline..."
+                      placeholder="e.g. Asking about product availability, pack options, or order delivery timeline..."
                       className={`w-full max-w-full box-border px-4 py-2.5 bg-white border rounded-xl text-xs text-charcoal focus:outline-none transition-colors resize-none min-h-[84px] leading-relaxed ${
                         touched.message && errors.message
                           ? 'border-rose-500 bg-rose-50/20 focus:border-rose-600'
@@ -745,7 +745,7 @@ export function Contact({ onOpenCallback }) {
                       }`}
                     >
                       <Send className="h-4 w-4" />
-                      <span>{status.submitting ? 'Verifying & Submitting...' : 'Send Message to Health Experts'}</span>
+                      <span>{status.submitting ? 'Verifying & Submitting...' : 'Send Support Inquiry'}</span>
                     </button>
                     <p className="text-[10px] text-charcoal-subtle text-center mt-2">
                       🔒 All inquiries are checked against code injection and protected by strict enterprise privacy.
@@ -771,19 +771,19 @@ export function Contact({ onOpenCallback }) {
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-emerald-300 flex-shrink-0" />
                     <span style={{ color: '#ffffff' }} className="text-white !text-white">
-                      100% Certified WHO-GMP &amp; Ministry of AYUSH Formulations
+                      Partnered with Licensed Ayurvedic Manufacturers
                     </span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-emerald-300 flex-shrink-0" />
                     <span style={{ color: '#ffffff' }} className="text-white !text-white">
-                      Pure Himalayan Botanicals &amp; Zero Harmful Chemicals
+                      Traditional Botanical &amp; Herbal Formulations
                     </span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-emerald-300 flex-shrink-0" />
                     <span style={{ color: '#ffffff' }} className="text-white !text-white">
-                      Ayurvedic Doctor Consultations &amp; Dosage Guidance
+                      Dedicated Customer Product Support Team
                     </span>
                   </li>
                   <li className="flex items-center gap-2.5">

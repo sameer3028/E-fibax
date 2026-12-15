@@ -514,7 +514,7 @@ export function CheckoutCustom({ onNavigate, onOpenTrackOrder }) {
               Your Cart is Empty
             </h3>
             <p className="text-xs text-charcoal-muted mt-1.5">
-              Add authentic Ayurvedic syrups, pain relief oils, or churnas to proceed with simple checkout.
+              Add herbal syrups, botanical oils, or powders to proceed with simple checkout.
             </p>
           </div>
           <button
@@ -1289,7 +1289,7 @@ export function CheckoutCustom({ onNavigate, onOpenTrackOrder }) {
                 <span className="p-1.5 rounded-full bg-emerald-100 text-emerald-800">
                   <Check className="h-3.5 w-3.5" />
                 </span>
-                <span>100% Authentic Classical Ayurvedic Formulations</span>
+                <span>Sealed Packs with Clear Product Labels</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="p-1.5 rounded-full bg-forest/10 text-forest">
