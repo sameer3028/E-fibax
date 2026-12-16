@@ -33,6 +33,23 @@ export function Blogs({ onNavigate }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    document.title = 'Ayurvedic Knowledge & Everyday Wellness | Fibax Ayurveda';
+    const metaDescription = 'Explore traditional Ayurvedic practices, seasonal Dinacharya routines, botanical profiles, and general wellness education curated by the Fibax Editorial Team.';
+    const setMeta = (selector, attr, key, content) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+    setMeta('meta[name="description"]', 'name', 'description', metaDescription);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', 'Ayurvedic Knowledge & Everyday Wellness | Fibax Ayurveda');
+    setMeta('meta[property="og:description"]', 'property', 'og:description', metaDescription);
+  }, []);
+
+  useEffect(() => {
     let isMounted = true;
     const fetchLiveBlogs = async () => {
       try {
@@ -158,9 +175,9 @@ export function Blogs({ onNavigate }) {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl mx-auto"
           >
-            Evidence-Based Insights &amp;{' '}
+            Ayurvedic Knowledge &amp;{' '}
             <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-amber-400 bg-clip-text text-transparent">
-              Ayurvedic Wisdom
+              Everyday Wellness
             </span>
           </motion.h1>
 
@@ -170,7 +187,7 @@ export function Blogs({ onNavigate }) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-sand-warm/80 text-sm sm:text-base max-w-2xl mx-auto mt-3.5 leading-relaxed"
           >
-            Explore traditional Ayurvedic practices, seasonal Dinacharya routines, botanical profiles, and wellness education curated by the Fibax Editorial Team.
+            Explore traditional Ayurvedic practices, seasonal Dinacharya routines, botanical profiles, and general wellness education curated by the Fibax Editorial Team.
           </motion.p>
 
           {/* Quick Search Bar */}
