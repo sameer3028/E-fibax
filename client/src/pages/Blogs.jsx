@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BLOG_POSTS, BLOG_CATEGORIES } from '../data/blogs';
 import { apiRequest } from '../utils/api';
 import { getSanitizedBlogCategory, sanitizeBlogPostForDisplay } from '../utils/blogDisplaySanitizer';
 import {
@@ -28,12 +27,10 @@ export function Blogs({ onNavigate }) {
   const [currentPage, setCurrentPage] = useState(1);
   const topListRef = useRef(null);
 
-  // Live blogs & categories from API (initialized with static fallback)
-  const [posts, setPosts] = useState(() => BLOG_POSTS.map(sanitizeBlogPostForDisplay));
-  const [categories, setCategories] = useState(() => [
-    ...new Set(BLOG_CATEGORIES.map((c) => getSanitizedBlogCategory(c))),
-  ]);
-  const [isLoading, setIsLoading] = useState(false);
+  // Live published blogs & categories from API (never pre-populated from static archived cache)
+  const [posts, setPosts] = useState([]);
+  const [categories, setCategories] = useState(['All']);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -41,20 +38,40 @@ export function Blogs({ onNavigate }) {
       try {
         setIsLoading(true);
         const [blogsRes, catsRes] = await Promise.all([
-          apiRequest('/api/blogs?limit=0'),
-          apiRequest('/api/blogs/categories')
+          apiRequest('/api/blogs?limit=0', { cache: 'no-store' }),
+          apiRequest('/api/blogs/categories', { cache: 'no-store' })
         ]);
 
         if (isMounted) {
-          if (blogsRes.success && Array.isArray(blogsRes.data) && blogsRes.data.length > 0) {
+          if (blogsRes.success && Array.isArray(blogsRes.data)) {
             setPosts(blogsRes.data.map(sanitizeBlogPostForDisplay));
+          } else {
+            setPosts([]);
           }
-          if (catsRes.success && Array.isArray(catsRes.data) && catsRes.data.length > 0) {
-            setCategories(['All', ...new Set(catsRes.data.map((c) => getSanitizedBlogCategory(c.name)))]);
+
+          if (catsRes.success && Array.isArray(catsRes.data)) {
+            const activeCategoryNames = catsRes.data
+              .filter((c) => Number(c.postCount || 0) > 0)
+              .map((c) => getSanitizedBlogCategory(c.name));
+            const nextCategories = ['All', ...new Set(activeCategoryNames)];
+            setCategories(nextCategories);
+            setSelectedCategory((prev) => (nextCategories.includes(prev) ? prev : 'All'));
+          } else if (blogsRes.success && Array.isArray(blogsRes.categories)) {
+            const nextCategories = ['All', ...new Set(blogsRes.categories.filter((c) => c !== 'All').map((c) => getSanitizedBlogCategory(c)))];
+            setCategories(nextCategories);
+            setSelectedCategory((prev) => (nextCategories.includes(prev) ? prev : 'All'));
+          } else {
+            setCategories(['All']);
+            setSelectedCategory('All');
           }
         }
       } catch (err) {
-        console.warn('Using offline blog cache:', err);
+        console.warn('Failed to fetch live published blogs:', err);
+        if (isMounted) {
+          setPosts([]);
+          setCategories(['All']);
+          setSelectedCategory('All');
+        }
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -241,25 +258,37 @@ export function Blogs({ onNavigate }) {
           )}
         </div>
 
+        {/* Loading State */}
+        {isLoading && (
+          <div className="text-center py-20 bg-white rounded-3xl border border-sand-border p-8">
+            <BookOpen className="h-10 w-10 text-forest/40 mx-auto mb-3 animate-pulse" />
+            <p className="text-xs font-semibold text-charcoal-muted">Loading published articles...</p>
+          </div>
+        )}
+
         {/* Empty State */}
-        {filteredPosts.length === 0 && (
+        {!isLoading && filteredPosts.length === 0 && (
           <div className="text-center py-20 bg-white rounded-3xl border border-sand-border p-8">
             <BookOpen className="h-12 w-12 text-forest/40 mx-auto mb-3" />
             <h3 className="font-heading font-bold text-lg text-forest-deep mb-1">
-              No matching articles found
+              {posts.length === 0 ? 'No published articles available' : 'No matching articles found'}
             </h3>
             <p className="text-xs text-charcoal-muted max-w-sm mx-auto mb-5">
-              We couldn't find any articles matching "{searchQuery}". Try searching for another herb or selecting "All" categories.
+              {posts.length === 0
+                ? 'There are currently no published articles available in the journal. Please check back later.'
+                : `We couldn't find any articles matching "${searchQuery}". Try searching for another herb or selecting "All" categories.`}
             </p>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory('All');
-              }}
-              className="px-5 py-2.5 rounded-full bg-forest text-white text-xs font-bold hover:bg-forest-deep transition-all cursor-pointer"
-            >
-              Reset Filters &amp; View All
-            </button>
+            {posts.length > 0 && (
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedCategory('All');
+                }}
+                className="px-5 py-2.5 rounded-full bg-forest text-white text-xs font-bold hover:bg-forest-deep transition-all cursor-pointer"
+              >
+                Reset Filters &amp; View All
+              </button>
+            )}
           </div>
         )}
 

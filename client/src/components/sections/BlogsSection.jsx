@@ -1,28 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, ArrowRight, BookOpen } from 'lucide-react';
-import { BLOG_POSTS } from '../../data/blogs';
 import { apiRequest } from '../../utils/api';
 import { sanitizeHomepageBlog } from '../../utils/homepageDisplaySanitizer';
 
 export function BlogsSection({ onNavigate }) {
-  const [articles, setArticles] = useState(BLOG_POSTS.slice(0, 4).map(sanitizeHomepageBlog));
+  const [articles, setArticles] = useState([]);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
     const fetchLatestBlogs = async () => {
       try {
-        const res = await apiRequest('/api/blogs?limit=4');
-        if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          setArticles(res.data.slice(0, 4).map(sanitizeHomepageBlog));
+        const res = await apiRequest('/api/blogs?limit=4', { cache: 'no-store' });
+        if (isMounted) {
+          if (res.success && Array.isArray(res.data)) {
+            setArticles(res.data.slice(0, 4).map(sanitizeHomepageBlog));
+          } else {
+            setArticles([]);
+          }
         }
       } catch (err) {
-        console.warn('Fallback to static blogs for BlogsSection:', err);
+        console.warn('Unable to load homepage blogs:', err);
+        if (isMounted) setArticles([]);
+      } finally {
+        if (isMounted) setHasLoaded(true);
       }
     };
 
     fetchLatestBlogs();
     return () => { isMounted = false; };
   }, []);
+
+  if (!hasLoaded || articles.length === 0) {
+    return null;
+  }
 
   const handleOpenBlogs = () => {
     if (onNavigate) {

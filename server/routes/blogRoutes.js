@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync, writeFileSync, readFileSync } from 'fs';
-import { requireAdminAuth } from '../middleware/auth.js';
+import { requireAdminAuth, getAdminSessionFromRequest } from '../middleware/auth.js';
 import { readJsonFile, writeJsonFile } from '../store.js';
 import { DATA_DIR, getDataFilePath } from '../config/paths.js';
 
@@ -81,6 +81,55 @@ export function calculateReadTime(content) {
   return `${minutes} min read`;
 }
 
+let blogCacheVersion = 1;
+
+export function invalidateBlogCache() {
+  blogCacheVersion += 1;
+  return blogCacheVersion;
+}
+
+export function getBlogCacheVersion() {
+  return blogCacheVersion;
+}
+
+export function applyBlogNoCacheHeaders(res) {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+    'Pragma': 'no-cache',
+    'Expires': '0',
+    'Surrogate-Control': 'no-store',
+    'X-Blog-Cache-Version': String(blogCacheVersion)
+  });
+}
+
+/**
+ * Authoritative server-side publishing visibility rule:
+ * - published: visible publicly (unless scheduledAt is in the future)
+ * - draft: never visible publicly
+ * - scheduled: visible only after scheduledAt <= now
+ * - archived: never visible publicly
+ */
+export function isPostPubliclyVisible(post, now = new Date()) {
+  if (!post || post.enabled === false) return false;
+  const status = post.status || 'draft';
+  if (status === 'archived' || status === 'draft') return false;
+  if (status === 'scheduled') {
+    const targetTime = post.scheduledAt ? new Date(post.scheduledAt) : (post.publishedAt ? new Date(post.publishedAt) : null);
+    if (!targetTime || Number.isNaN(targetTime.getTime())) return false;
+    return targetTime <= now;
+  }
+  if (status === 'published') {
+    if (post.scheduledAt) {
+      const scheduledTime = new Date(post.scheduledAt);
+      if (!Number.isNaN(scheduledTime.getTime()) && scheduledTime > now) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
 // ============================================================
 // 2. DATA LOADERS & INITIAL SEEDING
 // ============================================================
@@ -108,7 +157,11 @@ export function readBlogCategories() {
 }
 
 export function saveBlogCategories(categories) {
-  return writeJsonFile(BLOG_CATEGORIES_FILE, categories);
+  const saved = writeJsonFile(BLOG_CATEGORIES_FILE, categories);
+  if (saved) {
+    invalidateBlogCache();
+  }
+  return saved;
 }
 
 // Initial seed helper for blogs from client/src/data/blogs.js if blogs.json doesn't exist
@@ -173,6 +226,7 @@ export function readBlogsSync() {
 export function saveBlogs(blogs) {
   const success = writeJsonFile(BLOGS_FILE, blogs);
   if (success) {
+    invalidateBlogCache();
     try {
       generateDynamicSitemap(blogs);
     } catch (_) {}
@@ -245,7 +299,7 @@ export function generateDynamicSitemap(blogs = null) {
     if (!blogs) {
       blogs = readBlogsSync() || [];
     }
-    const publishedBlogs = blogs.filter(b => b.status === 'published' && b.enabled !== false);
+    const publishedBlogs = blogs.filter(b => isPostPubliclyVisible(b));
     
     // Read static public/sitemap.xml base if available or build clean sitemap XML
     let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
@@ -279,11 +333,14 @@ export function generateDynamicSitemap(blogs = null) {
 
     sitemapXml += `</urlset>\n`;
 
-    if (existsSync(dirname(PUBLIC_SITEMAP_FILE))) {
-      writeFileSync(PUBLIC_SITEMAP_FILE, sitemapXml, 'utf8');
-    }
-    if (existsSync(dirname(DIST_SITEMAP_FILE))) {
-      writeFileSync(DIST_SITEMAP_FILE, sitemapXml, 'utf8');
+    const isTestDataDir = process.env.NODE_ENV === 'test' || String(dataDir).includes('tmp_test');
+    if (!isTestDataDir) {
+      if (existsSync(dirname(PUBLIC_SITEMAP_FILE))) {
+        writeFileSync(PUBLIC_SITEMAP_FILE, sitemapXml, 'utf8');
+      }
+      if (existsSync(dirname(DIST_SITEMAP_FILE))) {
+        writeFileSync(DIST_SITEMAP_FILE, sitemapXml, 'utf8');
+      }
     }
   } catch (err) {
     console.error('Failed to regenerate sitemap.xml:', err.message);
@@ -297,8 +354,10 @@ export function generateDynamicSitemap(blogs = null) {
 // GET /api/blogs - List published blog posts with filtering, search, pagination
 router.get('/blogs', async (req, res) => {
   try {
+    applyBlogNoCacheHeaders(res);
     const blogs = await getBlogs();
     const categories = readBlogCategories().filter(c => c.enabled !== false);
+    const now = new Date();
 
     const {
       category = 'All',
@@ -309,7 +368,8 @@ router.get('/blogs', async (req, res) => {
       sort = 'latest'
     } = req.query;
 
-    let filtered = blogs.filter(b => b.status === 'published' && b.enabled !== false);
+    const allPublished = blogs.filter(b => isPostPubliclyVisible(b, now));
+    let filtered = [...allPublished];
 
     // Filter by Category
     if (category && category !== 'All' && category !== 'all') {
@@ -363,7 +423,7 @@ router.get('/blogs', async (req, res) => {
       total,
       page: pageNum,
       totalPages,
-      categories: ['All', ...categories.map(c => c.name)]
+      categories: ['All', ...categories.filter(c => allPublished.some(b => (b.category || '').toLowerCase() === (c.name || '').toLowerCase())).map(c => c.name)]
     });
   } catch (err) {
     console.error('Error fetching blogs:', err);
@@ -374,8 +434,9 @@ router.get('/blogs', async (req, res) => {
 // GET /api/blogs/categories - Public list of active categories with published post counts
 router.get('/blogs/categories', async (req, res) => {
   try {
+    applyBlogNoCacheHeaders(res);
     const blogs = await getBlogs();
-    const publishedBlogs = blogs.filter(b => b.status === 'published' && b.enabled !== false);
+    const publishedBlogs = blogs.filter(b => isPostPubliclyVisible(b));
     const categories = readBlogCategories().filter(c => c.enabled !== false);
 
     const counts = {};
@@ -405,10 +466,17 @@ router.get('/blogs/categories', async (req, res) => {
 // GET /api/blogs/:slugOrId - Fetch single published blog post by slug or ID
 router.get('/blogs/:slugOrId', async (req, res) => {
   try {
-    const identifier = decodeURIComponent(req.params.slugOrId).trim();
+    applyBlogNoCacheHeaders(res);
+    let identifier;
+    try {
+      identifier = decodeURIComponent(req.params.slugOrId).trim();
+    } catch {
+      identifier = String(req.params.slugOrId || '').trim();
+    }
     const blogs = await getBlogs();
+    const now = new Date();
 
-    const post = blogs.find(b => 
+    const post = blogs.find(b =>
       (b.slug && b.slug.toLowerCase() === identifier.toLowerCase()) ||
       String(b.id) === identifier
     );
@@ -417,31 +485,39 @@ router.get('/blogs/:slugOrId', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Blog post not found' });
     }
 
-    // Check if post is published or if requester has valid admin token
-    if (post.status !== 'published' || post.enabled === false) {
-      const authHeader = req.headers.authorization;
-      const isAdmin = authHeader && authHeader.startsWith('Bearer ') && authHeader.slice(7).length > 10;
-      if (!isAdmin) {
-        return res.status(404).json({ success: false, error: 'This blog post is not published yet' });
+    const isVisiblePublicly = isPostPubliclyVisible(post, now);
+    if (!isVisiblePublicly) {
+      const adminSession = getAdminSessionFromRequest(req);
+      if (!adminSession) {
+        return res.status(404).json({ success: false, error: 'This blog post is not available' });
       }
     }
 
-    // Increment view count in memory / store asynchronously
-    post.views = (post.views || 0) + 1;
-    saveBlogs(blogs);
+    // Increment view count only for publicly visible articles
+    if (isVisiblePublicly) {
+      post.views = (post.views || 0) + 1;
+      saveBlogs(blogs);
+    }
 
-    // Find related articles (same category, published, excluding current)
-    const published = blogs.filter(b => b.status === 'published' && b.enabled !== false && b.id !== post.id);
-    let relatedPosts = published.filter(b => b.category === post.category).slice(0, 3);
+    // Sort publicly visible articles so related/prev/next never expose archived, draft, or future scheduled posts
+    const visibleSortedPosts = blogs
+      .filter(b => isPostPubliclyVisible(b, now))
+      .sort((a, b) => new Date(b.publishedAt || b.date || b.createdAt || 0) - new Date(a.publishedAt || a.date || a.createdAt || 0));
+
+    const otherPublished = visibleSortedPosts.filter(b => b.id !== post.id);
+    let relatedPosts = otherPublished.filter(b => b.category === post.category).slice(0, 3);
     if (relatedPosts.length < 3) {
-      const additional = published.filter(b => b.category !== post.category).slice(0, 3 - relatedPosts.length);
+      const additional = otherPublished.filter(b => b.category !== post.category).slice(0, 3 - relatedPosts.length);
       relatedPosts = [...relatedPosts, ...additional];
     }
 
-    // Find previous and next articles
-    const postIndex = blogs.findIndex(b => b.id === post.id);
-    const prevPost = postIndex > 0 ? { id: blogs[postIndex - 1].id, slug: blogs[postIndex - 1].slug, title: blogs[postIndex - 1].title } : null;
-    const nextPost = postIndex < blogs.length - 1 ? { id: blogs[postIndex + 1].id, slug: blogs[postIndex + 1].slug, title: blogs[postIndex + 1].title } : null;
+    const postIndex = visibleSortedPosts.findIndex(b => b.id === post.id);
+    const prevPost = postIndex > 0
+      ? { id: visibleSortedPosts[postIndex - 1].id, slug: visibleSortedPosts[postIndex - 1].slug, title: visibleSortedPosts[postIndex - 1].title }
+      : null;
+    const nextPost = (postIndex !== -1 && postIndex < visibleSortedPosts.length - 1)
+      ? { id: visibleSortedPosts[postIndex + 1].id, slug: visibleSortedPosts[postIndex + 1].slug, title: visibleSortedPosts[postIndex + 1].title }
+      : null;
 
     res.json({
       success: true,
@@ -540,7 +616,7 @@ router.post('/admin/blogs', requireAdminAuth, async (req, res) => {
     const plainExcerpt = body.excerpt?.trim() || sanitizedContent.replace(/<[^>]*>/g, ' ').slice(0, 160).trim();
 
     // Determine status and publication / schedule dates
-    const status = ['published', 'draft', 'scheduled', 'archived'].includes(body.status)
+    let finalStatus = ['published', 'draft', 'scheduled', 'archived'].includes(body.status)
       ? body.status
       : 'draft';
 
@@ -548,14 +624,16 @@ router.post('/admin/blogs', requireAdminAuth, async (req, res) => {
     let publishedAt = body.publishedAt ? new Date(body.publishedAt).toISOString() : now.toISOString();
     let scheduledAt = null;
 
-    if (status === 'scheduled') {
+    if (finalStatus === 'scheduled') {
       if (!body.scheduledAt) {
         return res.status(400).json({ success: false, error: 'Scheduled date and time is required for scheduled posts' });
       }
       scheduledAt = new Date(body.scheduledAt).toISOString();
-      // If scheduled time is already in the past, automatically set to published
+      // If scheduled time is already in the past, automatically publish immediately
       if (new Date(scheduledAt) <= now) {
+        finalStatus = 'published';
         publishedAt = scheduledAt;
+        scheduledAt = null;
       }
     }
 
@@ -580,7 +658,7 @@ router.post('/admin/blogs', requireAdminAuth, async (req, res) => {
       imageAlt: body.imageAlt || body.title.trim(),
       excerpt: plainExcerpt,
       content: sanitizedContent,
-      status,
+      status: finalStatus,
       enabled: body.enabled !== false,
       publishedAt,
       scheduledAt,
@@ -825,7 +903,7 @@ router.put('/admin/blogs/:id', requireAdminAuth, async (req, res) => {
     const sanitizedContent = body.content !== undefined ? sanitizeBlogHtml(body.content) : current.content;
     const plainExcerpt = body.excerpt !== undefined ? body.excerpt.trim() : current.excerpt;
 
-    const status = ['published', 'draft', 'scheduled', 'archived'].includes(body.status)
+    let finalStatus = ['published', 'draft', 'scheduled', 'archived'].includes(body.status)
       ? body.status
       : current.status;
 
@@ -833,16 +911,20 @@ router.put('/admin/blogs/:id', requireAdminAuth, async (req, res) => {
     let publishedAt = body.publishedAt ? new Date(body.publishedAt).toISOString() : current.publishedAt;
     let scheduledAt = current.scheduledAt;
 
-    if (status === 'scheduled') {
+    if (finalStatus === 'scheduled') {
       if (!body.scheduledAt && !current.scheduledAt) {
         return res.status(400).json({ success: false, error: 'Scheduled date and time is required for scheduled posts' });
       }
       scheduledAt = body.scheduledAt ? new Date(body.scheduledAt).toISOString() : current.scheduledAt;
       if (new Date(scheduledAt) <= now) {
+        finalStatus = 'published';
         publishedAt = scheduledAt;
+        scheduledAt = null;
       }
-    } else if (status === 'published' && current.status !== 'published') {
-      publishedAt = now.toISOString();
+    } else if (finalStatus === 'published' && current.status !== 'published') {
+      if (current.status === 'scheduled' || !publishedAt) {
+        publishedAt = now.toISOString();
+      }
       scheduledAt = null;
     }
 
@@ -852,7 +934,7 @@ router.put('/admin/blogs/:id', requireAdminAuth, async (req, res) => {
       slug: desiredSlug,
       category: body.category?.trim() || current.category,
       tag: body.tag?.trim() || current.tag,
-      date: new Date(publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      date: body.publishedAt || !current.date ? new Date(publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : current.date,
       readTime: body.readTime?.trim() || calculateReadTime(sanitizedContent),
       author: {
         name: body.author?.name?.trim() || current.author?.name || 'Dr. Sameer Patel, BAMS',
@@ -865,7 +947,7 @@ router.put('/admin/blogs/:id', requireAdminAuth, async (req, res) => {
       imageAlt: body.imageAlt !== undefined ? body.imageAlt : current.imageAlt,
       excerpt: plainExcerpt,
       content: sanitizedContent,
-      status,
+      status: finalStatus,
       enabled: body.enabled !== undefined ? body.enabled : current.enabled,
       publishedAt,
       scheduledAt,
@@ -995,8 +1077,10 @@ router.post('/admin/blogs/:id/publish-toggle', requireAdminAuth, async (req, res
     if (blog.status === 'published') {
       blog.status = 'draft';
     } else {
+      if (blog.status === 'scheduled' || !blog.publishedAt) {
+        blog.publishedAt = now.toISOString();
+      }
       blog.status = 'published';
-      blog.publishedAt = now.toISOString();
       blog.scheduledAt = null;
     }
     blog.updatedAt = now.toISOString();

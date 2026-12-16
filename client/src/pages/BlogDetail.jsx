@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { BLOG_POSTS } from '../data/blogs';
 import { apiRequest } from '../utils/api';
 import { sanitizeBlogPostForDisplay, getSanitizedBlogCategory, NEUTRAL_BLOG_AUTHOR } from '../utils/blogDisplaySanitizer';
 import {
@@ -23,11 +22,13 @@ import {
 
 export function BlogDetail({ post, onNavigate }) {
   const [copied, setCopied] = useState(false);
-  const [currentPost, setCurrentPost] = useState(() => sanitizeBlogPostForDisplay(post || BLOG_POSTS[0]));
+  const initialHydratedPost = post && (post.content || post.excerpt) ? sanitizeBlogPostForDisplay(post) : null;
+  const [currentPost, setCurrentPost] = useState(initialHydratedPost);
   const [relatedPosts, setRelatedPosts] = useState([]);
   const [prevPost, setPrevPost] = useState(null);
   const [nextPost, setNextPost] = useState(null);
-  const [loading, setLoading] = useState(!post);
+  const [loading, setLoading] = useState(!initialHydratedPost);
+  const [notFound, setNotFound] = useState(false);
 
   // Determine current identifier
   const identifier = useMemo(() => {
@@ -35,28 +36,61 @@ export function BlogDetail({ post, onNavigate }) {
     if (post?.id) return String(post.id);
     const path = window.location.pathname;
     if (path.startsWith('/blog/')) {
-      return decodeURIComponent(path.replace(/^\/blog\//, '')).trim();
+      try {
+        return decodeURIComponent(path.replace(/^\/blog\//, '')).trim();
+      } catch {
+        return path.replace(/^\/blog\//, '').trim();
+      }
     }
     return '';
   }, [post]);
 
-  // Fetch full live post and related data from API
+  // Fetch full live post and related data from API (enforcing server-side published visibility)
   useEffect(() => {
     let isMounted = true;
     const loadPostDetail = async () => {
-      const target = identifier || currentPost?.slug || currentPost?.id;
-      if (!target) return;
+      const target = identifier || post?.slug || post?.id;
+      if (!target) {
+        if (isMounted) {
+          setCurrentPost(null);
+          setNotFound(true);
+          setLoading(false);
+        }
+        return;
+      }
+
+      if (isMounted) {
+        setNotFound(false);
+        if (!(post && (post.content || post.excerpt))) {
+          setLoading(true);
+        }
+      }
 
       try {
-        const res = await apiRequest(`/api/blogs/${encodeURIComponent(target)}`);
-        if (isMounted && res.success && res.data) {
+        const res = await apiRequest(`/api/blogs/${encodeURIComponent(target)}`, { cache: 'no-store' });
+        if (!isMounted) return;
+        if (res.success && res.data) {
           setCurrentPost(sanitizeBlogPostForDisplay(res.data));
-          if (res.relatedPosts) setRelatedPosts(res.relatedPosts.map(sanitizeBlogPostForDisplay));
-          if (res.prevPost) setPrevPost(sanitizeBlogPostForDisplay(res.prevPost));
-          if (res.nextPost) setNextPost(sanitizeBlogPostForDisplay(res.nextPost));
+          setRelatedPosts(Array.isArray(res.relatedPosts) ? res.relatedPosts.map(sanitizeBlogPostForDisplay) : []);
+          setPrevPost(res.prevPost ? sanitizeBlogPostForDisplay(res.prevPost) : null);
+          setNextPost(res.nextPost ? sanitizeBlogPostForDisplay(res.nextPost) : null);
+          setNotFound(false);
+        } else {
+          setCurrentPost(null);
+          setRelatedPosts([]);
+          setPrevPost(null);
+          setNextPost(null);
+          setNotFound(true);
         }
       } catch (err) {
-        console.warn('Using local fallback for blog detail:', err);
+        console.warn('Blog post not available:', err);
+        if (isMounted) {
+          setCurrentPost(null);
+          setRelatedPosts([]);
+          setPrevPost(null);
+          setNextPost(null);
+          setNotFound(true);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -69,7 +103,13 @@ export function BlogDetail({ post, onNavigate }) {
 
   // Dynamic SEO & Structured Data (Schema.org / JSON-LD)
   useEffect(() => {
-    if (!currentPost) return;
+    const schemaScriptId = 'fibax-blog-schema-jsonld';
+    if (!currentPost || notFound) {
+      document.title = notFound ? 'Article Not Available | Fibax Ayurveda' : 'Ayurvedic Health Journal | Fibax Ayurveda';
+      const existing = document.getElementById(schemaScriptId);
+      if (existing) existing.remove();
+      return;
+    }
 
     // Document title
     const metaTitle = currentPost.seo?.metaTitle || `${currentPost.title} | Fibax Ayurveda`;
@@ -95,7 +135,6 @@ export function BlogDetail({ post, onNavigate }) {
     canonicalTag.setAttribute('href', fullCanonical);
 
     // Schema.org JSON-LD Article structured data
-    const schemaScriptId = 'fibax-blog-schema-jsonld';
     let scriptTag = document.getElementById(schemaScriptId);
     if (!scriptTag) {
       scriptTag = document.createElement('script');
@@ -135,18 +174,12 @@ export function BlogDetail({ post, onNavigate }) {
       const existing = document.getElementById(schemaScriptId);
       if (existing) existing.remove();
     };
-  }, [currentPost]);
+  }, [currentPost, notFound]);
 
-  // Fallback related posts from local cache if API returned empty
+  // Only show related published posts returned by the backend API
   const displayRelated = useMemo(() => {
-    const rawList = (relatedPosts && relatedPosts.length > 0)
-      ? relatedPosts
-      : (() => {
-          const sameCategory = BLOG_POSTS.filter(p => p.id !== currentPost?.id && getSanitizedBlogCategory(p.category) === currentPost?.category).slice(0, 3);
-          return sameCategory.length > 0 ? sameCategory : BLOG_POSTS.filter(p => p.id !== currentPost?.id).slice(0, 3);
-        })();
-    return rawList.map(sanitizeBlogPostForDisplay);
-  }, [relatedPosts, currentPost]);
+    return (relatedPosts || []).map(sanitizeBlogPostForDisplay);
+  }, [relatedPosts]);
 
   // Social sharing handlers
   const handleShare = () => {
@@ -158,12 +191,12 @@ export function BlogDetail({ post, onNavigate }) {
   };
 
   const handleWhatsAppShare = () => {
-    const text = encodeURIComponent(`Read this Ayurvedic guide: ${currentPost.title} on Fibax Pharma: ${window.location.href}`);
+    const text = encodeURIComponent(`Read this Ayurvedic guide: ${currentPost?.title || 'Fibax Health Journal'} on Fibax Pharma: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
 
   const handleTwitterShare = () => {
-    const text = encodeURIComponent(`"${currentPost.title}" — Ayurvedic insights by Fibax Pharma: ${window.location.href}`);
+    const text = encodeURIComponent(`"${currentPost?.title || 'Fibax Health Journal'}" — Ayurvedic insights by Fibax Pharma: ${window.location.href}`);
     window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
   };
 
@@ -173,7 +206,7 @@ export function BlogDetail({ post, onNavigate }) {
 
   // Content formatter: converts markdown syntax or returns rich sanitized HTML
   const formattedHtml = useMemo(() => {
-    const raw = currentPost.content || '';
+    const raw = currentPost?.content || '';
     if (!raw) return '';
 
     // If content already contains rich HTML tags, return it
@@ -219,6 +252,50 @@ export function BlogDetail({ post, onNavigate }) {
       window.dispatchEvent(new PopStateEvent('popstate'));
     }
   };
+
+  if (loading) {
+    return (
+      <div className="w-full bg-[#fbf9f4] min-h-screen py-16 px-4">
+        <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-sand-border p-12 text-center shadow-xs">
+          <BookOpen className="h-12 w-12 text-forest/40 mx-auto mb-3 animate-pulse" />
+          <p className="text-sm font-semibold text-charcoal-muted">Loading article...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !currentPost) {
+    return (
+      <div className="w-full bg-[#fbf9f4] min-h-screen py-16 px-4">
+        <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-sand-border p-10 sm:p-14 text-center shadow-botanical">
+          <BookOpen className="h-14 w-14 text-forest/35 mx-auto mb-4" />
+          <p className="text-xs font-bold uppercase tracking-widest text-brand mb-2">404 — Unavailable</p>
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-forest-deep mb-3">
+            Article Not Available
+          </h1>
+          <p className="text-sm text-charcoal-muted max-w-md mx-auto mb-7 leading-relaxed">
+            This article is not currently published or has been archived. Please return to the journal to browse available articles.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              onClick={() => onNavigate ? onNavigate('blogs') : (window.location.href = '/blogs')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-forest text-white hover:bg-forest-deep font-bold text-xs transition-all cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to All Articles</span>
+            </button>
+            <button
+              onClick={() => onNavigate ? onNavigate('products') : (window.location.href = '/products')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sand text-forest-deep hover:bg-sand-border font-bold text-xs transition-all cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>Browse Products</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full bg-[#fbf9f4] min-h-screen py-8 sm:py-12">

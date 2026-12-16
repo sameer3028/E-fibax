@@ -15,7 +15,6 @@ import { BlogDetail } from './pages/BlogDetail';
 import { Terms } from './pages/Terms';
 import { Privacy } from './pages/Privacy';
 import { FranchisePage } from './pages/FranchisePage';
-import { BLOG_POSTS } from './data/blogs';
 import { PRODUCTS as INITIAL_PRODUCTS } from './data/products';
 import { CartDrawer } from './components/common/Cart/CartDrawer';
 import { CheckoutModal } from './components/views/CheckoutModal';
@@ -152,12 +151,9 @@ function StorefrontApp() {
         document.title = 'Ayurvedic Health Journal | Fibax Pharma';
       } else if (pathname.startsWith('/blog/')) {
         const identifier = decodeURIComponent(pathname.replace(/^\/blog\//, '')).trim();
-        const found = BLOG_POSTS.find(
-          (b) => (b.slug && b.slug.toLowerCase() === identifier.toLowerCase()) || String(b.id) === identifier
-        );
-        setSelectedBlogPost(found || { slug: identifier, title: 'Ayurvedic Article' });
+        setSelectedBlogPost(identifier ? { slug: identifier } : null);
         setCurrentPage('blog-detail');
-        document.title = found ? `${found.title} | Fibax Pharma` : 'Ayurvedic Health Journal | Fibax Pharma';
+        document.title = 'Ayurvedic Health Journal | Fibax Pharma';
       } else if (pathname === '/pcd-pharma-franchise' || pathname === '/franchise') {
         setCurrentPage('franchise');
         document.title = 'Ayurvedic PCD Pharma Franchise | Fibax Ayurveda';
